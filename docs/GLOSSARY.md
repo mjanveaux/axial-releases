@@ -78,7 +78,7 @@ dispatchable again. The asker cannot answer its own decision. *SPEC §23.*
 
 **Reference.** A typed link from an issue to an artifact: a file, a pull
 request, a commit, another issue. The relation says why (`produces`,
-`references`, `supersedes`). A reference can go *stale* when its target
+`references`, `supersedes`, `implements`). A reference can go *stale* when its target
 changes; `refs --stale` lists them and `ref touch` acknowledges one after you
 have re-read it. *SPEC §8a.*
 
@@ -87,6 +87,10 @@ closes. Stored-state criteria (`reference-present`, `issue-closed`) are
 evaluated directly. Checkout-backed criteria (`file-exists`) need an
 attestation from `axial verify`. A criterion is either close-gating or
 advisory. *SPEC §8b.*
+
+**Plan stamp.** A reference `implements plan sha256:<digest>` on a slice
+materialized from an approved plan. On a stamped slice only a person may change
+the title or description, remove a criterion, or remove the stamp. *SPEC §8b.*
 
 **Attestation.** The recorded result of `axial verify` running a checkout-backed
 criterion, anchored to the commit it ran against. *SPEC §7a, §8b.*
