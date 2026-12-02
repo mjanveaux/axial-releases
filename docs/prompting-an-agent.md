@@ -2,9 +2,10 @@
 
 This page is for the person who runs an agent (Claude Code, Codex, or anything
 that can call a CLI) and wants it to use axial well. It covers the one-time
-setup, the loop the agent lives in, a short AGENTS.md block you can paste into
-a repository, how to write an issue an agent can act on, and the prompts that
-work. Words in *italics* on first use are defined in the [glossary](GLOSSARY.md).
+setup, the loop the agent lives in, setting up `AGENTS.md` and skills with
+`axial integrate`, how to write an issue an agent can act on, and the prompts
+that work. Words in *italics* on first use are defined in the
+[glossary](GLOSSARY.md).
 
 For running agents unattended, see the *dev loop* (`axial dev`, SPEC §25).
 This page is about the ordinary case: a session you launch by hand.
@@ -172,29 +173,76 @@ Things the loop never does:
 
 ---
 
-## 4. An AGENTS.md block you can paste
+## 4. Set up the repository with `axial integrate`
 
-This is the whole discipline, in the form an agent can auto-load. Replace
-`APP` and the branch prefix. Keep the repository's own rules below it.
+Do not paste a tracker block into `AGENTS.md` by hand. A pasted copy drifts
+as axial changes, and nothing checks it. Once `.axial/config.toml` is
+committed, run `axial integrate`. It writes the tracker section, the runtime
+MCP config and the skills, and keeps them current:
+
+```bash
+axial integrate --agents-md --issue-key APP --branch-prefix claude/ \
+  --runtime claude --skills --scaffold playbook
+```
+
+- `--agents-md` writes a managed section in `AGENTS.md`, between
+  `<!-- axial:begin tracker … -->` and `<!-- axial:end tracker -->` markers.
+  It also creates a one-line `CLAUDE.md` (`@AGENTS.md`) if there is none.
+  Everything outside the markers is yours and is never touched.
+- `--issue-key` names your project. You can leave it out only when
+  `.axial/dev.toml` sets `project`; otherwise integrate stops with
+  `error[USAGE]` (exit 2). `--branch-prefix` is optional; without it the
+  section names branches `APP-N-short-description`.
+- `--runtime claude` writes `.mcp.json`, and `.claude/settings.json` with
+  `AXIAL_CREDENTIAL=agent` if that file does not exist yet. If it does exist,
+  integrate prints the line to add and leaves the file alone. Before writing
+  anything, integrate probes the installed `claude` binary; if it is missing or
+  does not answer, integrate refuses with `error[VALIDATION]` and writes
+  nothing. `--runtime codex` and `--runtime pi` work the same way.
+- `--skills` installs three skills under `.agents/skills/`:
+  `axial-design-loop`, `axial-honesty-check` and `axial-program-planner`.
+  With the `claude` runtime it also links them under `.claude/skills/`.
+- `--scaffold playbook` writes a starting `docs/PLAYBOOK.md` once, if absent.
+  After that the project owns it.
+
+Later, `axial integrate --check` reports drift and outdated templates, and a
+plain `axial integrate` after upgrading axial refreshes the managed content
+(SPEC §33).
+
+For reference, this is the section the command above writes into
+`AGENTS.md`, shown without its two marker lines. It is generated, so do not
+paste it: integrate does not own a pasted copy, and the next
+`axial integrate --agents-md` refuses with `error[CONFLICT]` (exit 4) instead
+of managing it.
 
 ```markdown
 ## Issue tracking (axial)
 
-Work in this repository is tracked in axial, project `APP`. Any change that
-will become a pull request is tracked by exactly one issue; read-only
-investigation needs none.
+Work in this repository is tracked in axial, project `APP`. A change
+that will become a pull request is tracked by exactly one issue; read-only
+investigation needs none. `axial integrate` maintains this section: put
+the project's own rules outside its markers.
 
-Before the first write in a session: `axial config`, `axial doctor`,
-`axial whoami`. If the target is not project `APP` in workspace `<name>`,
+Before the first write in a session, run `axial config`, `axial doctor` and
+`axial whoami`. If the target is not the one `.axial/config.toml` declares,
 stop and report. Never point at another database.
 
+Credentials depend on the backend; `axial whoami` shows which case you are in.
+Local mode (a `file:` database) has no identity plane and no login: do not run
+`axial login`; set `AXIAL_ACTOR` to your stable logical identity. With a
+credential-backed workspace, a person signs in with `axial login --github`. An
+agent uses its own agent token, stored once with
+`axial login --token '<token>'`, and runs with `AXIAL_CREDENTIAL=agent`; do
+not set `AXIAL_ACTOR`, the credential decides who you are. Never run an agent
+on a person's login.
+
 Every session runs under one attempt. The launcher mints it
-(`axial attempt start`); do not mint again, and do not rotate it.
+(`axial attempt start`); do not mint another, and do not rotate it.
 
 Lifecycle:
 1. Identify the issue before changing files. If none exists and the change
-   is headed for a PR, `axial issue create APP "<deliverable title>"` and use
-   the id it echoes.
+   is headed for a PR, `axial issue create APP "<deliverable title>"`
+   and use the id it echoes.
 2. `axial context APP-N --full`, then `axial issue claim APP-N --lease 2h`.
 3. `axial issue update APP-N --status in_progress --expect-status todo`.
 4. Branch `claude/APP-N-short-description`; commit trailer `Axial: APP-N`;
@@ -202,22 +250,32 @@ Lifecycle:
 5. One PR per issue. A multi-PR effort is a parent with one child per PR.
 6. Record the PR: `axial comment add APP-N "PR: <url>"` and
    `axial ref add APP-N --relation produces --kind pr --target <url>`.
-7. Close only after merge: `axial issue close APP-N --expect-status in_progress --from-merge`.
+7. Close only after merge:
+   `axial issue close APP-N --expect-status in_progress --from-merge`.
    If you cannot merge, leave it `in_progress` and say so.
-8. Stopping early: `axial issue release APP-N --done ... --remaining ... --gotchas ...`.
+8. Stopping early: set the status with `--expect-status`, then
+   `axial issue release APP-N --done "..." --remaining "..." --gotchas "..."`.
 
 Prerequisites are dependency edges (`axial issue block APP-N --by APP-M`),
-not a hand-set `blocked` status. Take the next queued task with
-`axial next --project APP --lease 2h`, which selects and claims in one step.
+not a hand-set `blocked` status. `axial next --project APP --lease 2h`
+selects and claims the next ready issue in one step.
 
-axial's exit codes are part of its contract: 0 ok, 1 runtime, 2 usage,
-3 not found, 4 conflict or failed guard, 5 timeout. Consume ids echoed by
-mutations; never predict them.
+Waiting: never sleep in a loop. To wait for an issue's status, run
+`axial issue await APP-N --until <status> --timeout 30m` (exit 5 on timeout).
+For anything outside axial (a review, CI, a person), record what you are
+waiting on, then do other work or release the issue with a handoff.
+
+Exit codes are part of axial's contract: 0 ok, 1 runtime, 2 usage,
+3 not found, 4 conflict or failed guard, 5 timeout. Use the ids mutations
+echo; never predict them.
+
+Guides: https://github.com/mjanveaux/axial-releases/tree/main/docs
 ```
 
-That is about forty lines. If yours has grown past a hundred, it is
-restating SPEC.md; link to SPEC.md and DOGFOOD.md
-instead. DOGFOOD.md is the long form of this block, as used by axial itself.
+Keep your repository's own rules outside the markers. If they grow past a
+hundred lines, they are probably restating SPEC.md; link to
+SPEC.md and DOGFOOD.md instead. DOGFOOD.md is
+the long form of this section, as used by axial itself.
 
 ---
 
