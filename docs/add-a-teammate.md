@@ -132,13 +132,21 @@ requires Go and read access to the private repository).
    replaces nothing.
 
 3. Tell each agent's session to use it, in that session's environment only.
-   For Claude Code, add to `~/.claude/settings.json`:
+   The one setting is `AXIAL_CREDENTIAL=agent`. Do not set `AXIAL_ACTOR`: the
+   agent token decides who the agent is (`claude-dana` here), and any other
+   name is refused. For Claude Code, the setting goes in the repository's
+   `.claude/settings.json` or your own `~/.claude/settings.json`:
 
    ```json
-   { "env": { "AXIAL_CREDENTIAL": "agent", "AXIAL_ACTOR": "claude-dana" } }
+   { "env": { "AXIAL_CREDENTIAL": "agent" } }
    ```
 
-   Neither value is a secret; the token stays in the config file. `axial mcp`
+   `axial integrate --runtime claude` writes this file for you when the
+   repository has none (SPEC §33). If the repository already has one without
+   the setting, integrate prints an `activate:` line and leaves the file
+   alone; add the setting yourself.
+
+   The value is not a secret; the token stays in the config file. `axial mcp`
    and `axial dev` pick the agent credential on their own.
 
 ---
