@@ -8,8 +8,12 @@ agent review it and merges it. This page gets it running on a repository that
 already uses axial. The full contract is SPEC §25.
 
 Before you start, have the basics working: a tracker target in
-`.axial/config.toml`, and your own login plus an agent credential
-([add a teammate](add-a-teammate.md) walks through both).
+`.axial/config.toml`, your own login plus an agent credential
+([add a teammate](add-a-teammate.md) walks through both), and repository
+integration set up with `axial integrate` (`axial integrate --agents-md
+--issue-key APP --runtime claude --skills`; see SPEC §33). `axial dev init`
+writes `.axial/dev.toml` (execution policy) and never touches `.axial/integration.toml`;
+run `axial integrate --check` anytime to check for drift.
 
 ---
 
@@ -282,8 +286,12 @@ Ctrl-C, which drain and release cleanly.
 
 ---
 
-## 7. Paste this into your repository's AGENTS.md
+## 7. Give your agents the tracker rules with `axial integrate`
 
-The short block in [prompting an agent §4](prompting-an-agent.md) tells every
-agent — dev-loop workers and sessions you launch by hand — how to use the
-tracker in your repository. It is the same for both.
+Run `axial integrate --agents-md --issue-key APP` once in your repository. It
+writes a managed tracker section into `AGENTS.md` that tells every agent,
+dev-loop workers and sessions you launch by hand alike, how to use the tracker
+in your repository. Do not paste it by hand: integrate keeps it current and
+`axial integrate --check` reports drift. [Prompting an agent
+§4](prompting-an-agent.md#4-set-up-the-repository-with-axial-integrate) covers
+the other flags and shows the section it writes.
