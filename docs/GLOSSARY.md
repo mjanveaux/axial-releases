@@ -350,6 +350,65 @@ Model Context Protocol, via `axial mcp`. One process, one fixed actor, attempt
 and workspace. `config`, `doctor`, `verify`, `sync-git`, `watch`, `export` and
 `import` stay CLI-only. *ADR-022.*
 
+**MCP revision.** A dated version of the Model Context Protocol. `axial mcp`
+serves two from one process. `2025-06-18` is the *legacy* one: a client opens
+with `initialize` and the server keeps that session. `2026-07-28` is the
+*modern* one: there is no session, and every request names its own version and
+client capabilities in `_meta`. Which one serves a request is decided per
+request. Neither is `axi.ProtocolVersion`. *ADR-022 (amended 2026-12-03),
+SPEC §18.*
+
+**`server/discover`.** The `2026-07-28` request a client sends to learn which
+revisions and capabilities a server has. It replaces the legacy `initialize`
+handshake but is optional: a client may send any request without it.
+*SPEC §18.*
+
+**Skills extension.** The MCP extension `io.modelcontextprotocol/skills`
+(SEP-2640): `skills/list` and `skills/get` describe a server's skills, and the
+ordinary `resources/read` fetches their files. `axial mcp` refuses the two
+skill methods (`-32021`) unless the request's client capabilities declare the
+extension. That is axial's rule, from AXIAL-1353; SEP-2640 defines no client
+declaration. *ADR-022 (amended 2026-12-03), SPEC §18.*
+
+**MCP-served skill.** One of axial's agent skills handed to an MCP client by
+`axial mcp` over the Skills extension, with no skill file written into the
+repository. The bytes are the embedded skills `axial integrate --skills`
+installs; nothing is served that it would not install. Not a *vendored skill*.
+*ADR-022 (amended 2026-12-03), SPEC §18.*
+
+**Skill URI.** `skill://<skill>/<path>`, the name of one embedded skill file as
+an MCP resource. A skill's own URI is that of its `SKILL.md`. It is matched as
+an exact string and never resolved as a path. *SPEC §18.*
+
+**Skill entry.** What `skills/list` and `skills/get` say about one skill: its
+URI, its `SKILL.md` frontmatter, and the URI, `sha256:` digest and size of
+every file in it. The digests equal `versions.lock`. *SPEC §18.*
+
+## Setting up a repository
+
+**Integration.** What `axial integrate` writes into a repository so agents
+there use axial: a manifest (`.axial/integration.toml`), a short shared
+contract, and whatever was asked for beyond that (runtime packs, the tracker
+section, skills). The manifest records a digest of each, so `--check` can tell
+an edit from the original. *SPEC §33, ADR-127, ADR-142.*
+
+**Primary tracker mode.** Axial is the repository's system of record:
+contributors and agents create, triage, claim and close issues in it. This is
+the default. Avoid "standalone mode". *SPEC §33.*
+
+**Sidecar tracker mode.** Another tracker, such as Linear, stays where people
+plan and create tickets. Axial governs how linked work is done: the claim and
+its lease, decisions, handoffs, and a close verified against the merge. It is
+not two-way sync, and in this mode the tracker section never tells an agent to
+create an issue in axial. Set with `--mode sidecar --provider linear`.
+*SPEC §33.*
+
+**Canonical instruction file.** The tracked Markdown file where a project keeps
+the standing rules its coding agents read. `AGENTS.md` by default;
+`--instructions-file` names another, such as `CLAUDE.md`, and the managed
+tracker section goes there. Say "the instruction file", not "AGENTS.md", when
+another file may be the one. *SPEC §33.*
+
 ---
 
 ## Words from axial's own development
@@ -399,3 +458,5 @@ issue that hit it.
 | the frontier | the dependency-ready frontier |
 | AC | acceptance criterion |
 | `axial promote` | moving a local workspace to the cloud, not a promotion record |
+| standalone mode | primary tracker mode |
+| AGENTS.md (in a repository that keeps its rules elsewhere) | the canonical instruction file |
