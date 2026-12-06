@@ -440,6 +440,22 @@ are not.
 friction with axial itself, filed as its own issue, never as a child of the
 issue that hit it.
 
+## Durable attempt threads
+
+**Attempt thread.** A durable, redacted chronological record of one supervised
+attempt's task brief, assistant rationale, scrubbed tool steps, usage, review
+verdicts, and bounded failure tails. Investigative provenance only — never
+close-gating evidence (Invariant 18). *ADR-164.*
+
+**Thread pointer.** The compact SQLite metadata row (`attempt_threads`) linking
+an attempt (and its issue or delivered commit) to a content-addressed blob in
+the sidecar blob store without storing transcript prose in the database.
+*ADR-164.*
+
+**Blob store.** The sidecar content-addressed storage seam (`internal/blobstore/`)
+holding gzipped `thread/1` JSONL files outside SQLite (`0600` on local disk, or
+on `axial serve` when opt-in cloud upload is enabled). *ADR-164.*
+
 ---
 
 ## Aliases at a glance
