@@ -286,6 +286,13 @@ request: commit on the attempt branch, push, open one non-draft pull request,
 comment the URL. Delivery is the supervisor's, never the worker's.
 *ADR-109 context.*
 
+**Hand-over.** Giving the dev loop an open pull request it did not open, with
+`axial dev handover`. Only the claim holder can, while the pull request is open.
+The **hand-over record** it writes on the issue is one of the two forms of
+delivery record, the other being the supervisor's. It names the runtime and
+attempt on the caller's word and authorizes nothing. This is not the *handoff*
+left when a claim is released. *SPEC §25.*
+
 **Worktree.** The private git checkout each attempt works in, under the path
 `dev.toml` names. One checkout has one writer at a time; a worktree is how two
 attempts avoid staging each other's changes. *AGENTS.md §Dogfooding.*
@@ -295,6 +302,13 @@ something about it needs a person or a reset first. A parked issue is not
 failed and not lost; it waits. **Quarantine.** The state of an attempt whose
 failure the loop will not retry on its own; a quarantined attempt is parked for
 a human decision. *SPEC §25.*
+
+**Stalled (delivered issue).** A delivered issue that is not finished and that
+nothing will act on again unless its pull request, review or issue changes: no
+step queued, running or due, no open decision, not handed to a person, and no
+recorded wait. `dev status` calls it `delivery-stalled`. Not a stalled attempt
+(`attempt-stalled`), which is an attempt whose runtime has gone quiet, and not
+*parked*, which waits on a person who was asked. *SPEC §25.*
 
 **Merge automation.** The optional `[merge]` table that lets the loop merge
 when the provider's checks pass for the exact head. Absent by default; a
