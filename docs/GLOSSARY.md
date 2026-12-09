@@ -76,6 +76,21 @@ Harness hooks read it to know which issue a forwarded decision belongs to.
 open the issue is excluded from dispatch; when it is answered the issue is
 dispatchable again. The asker cannot answer its own decision. *SPEC §23.*
 
+**Decision kind.** What a decision is about, recorded on it when it is filed:
+`review-ended`, `budget`, `missing-check` or `scope` from the dev loop,
+`forwarded` from a runtime's ask, or `question` for one an actor wrote with no
+kind. Any other value is unrecognised. A kind is recorded as filed and is
+unverified until AXIAL-1303. Also called *source*, the stored field's name.
+*SPEC §23, ADR-171.*
+
+**Decision class.** Who may settle a stop: *mechanical* (the loop itself, by a
+bounded rule, with no decision filed), *delegable* or *human-only*. A filed
+decision's class comes from its kind, whether it is in that kind's form, and
+whether it authorizes an actor. Because a kind is recorded as filed and is
+unverified until AXIAL-1303, so is the class that rests on it. Shown, not yet
+enforced. Not the `human-only` label, which holds an issue back from dispatch.
+*SPEC §23, ADR-171.*
+
 **Reference.** A typed link from an issue to an artifact: a file, a pull
 request, a commit, another issue. The relation says why (`produces`,
 `references`, `supersedes`, `implements`). A reference can go *stale* when its target
@@ -227,6 +242,19 @@ evidence and as an issue comment. *ADR-111 §2.*
 
 **Remediation.** The bounded loop of fixing findings and re-reviewing. When it
 runs out, the work is handed off, not force-closed. *ADR-111 §5.*
+
+**Approver.** A service account with the workspace role `approver` and exactly
+one actor that no other account holds. It may only read, apart from answering
+under a grant. It is kept separate
+from the agents that do the work, so that a grant can name it. *SPEC §5a,
+ADR-172, ADR-173.*
+
+**Grant.** A person's record that an approver may, for at most 24 hours, answer
+`review-ended` decisions in one project on their behalf (`axial grant create`).
+Only a person records or revokes one, and they are emailed both times. Handle
+`G<n>`. The approver's answer is recorded as `<approver> under grant G<n> from
+<grantor>` and is never a human approval. Not the same as an MCP or shell
+permission grant. *SPEC §23 and §23b, ADR-173.*
 
 ---
 
