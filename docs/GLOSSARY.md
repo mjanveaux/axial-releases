@@ -482,6 +482,27 @@ are not.
 friction with axial itself, filed as its own issue, never as a child of the
 issue that hit it.
 
+**Main's health.** Last green, red since, and the unverified range for a
+repository's base branch, read from the service with `axial dev health`.
+(Design coordinated-merges, term-11.)
+
+**Last green.** The newest base-branch commit whose tree passed every declared
+check in a full run, its own or a candidate's with the same tree. (term-12.)
+
+**Red since.** The oldest commit after the last green with a believed failure:
+one that failed again on a re-run. (term-13.)
+
+**Unverified range.** Commits after the last green with no full verdict yet:
+running, cancelled, skipped, never run, or passed only a light run. Never read as
+"not red". (term-14.)
+
+**Light pass.** A `verify` run in the light scope, which runs only the document
+checks. It is not a green: it gives a commit its parent's state. (term-18.)
+
+**Overdue.** An unverified commit whose verdict has not arrived within a full
+run's time plus a margin. Never read as a verdict; confirm it at the forge.
+(term-19.)
+
 ## Durable attempt threads
 
 **Attempt thread.** A durable, redacted chronological record of one supervised
