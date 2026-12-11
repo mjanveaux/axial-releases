@@ -503,6 +503,22 @@ checks. It is not a green: it gives a commit its parent's state. (term-18.)
 run's time plus a margin. Never read as a verdict; confirm it at the forge.
 (term-19.)
 
+**Base-branch lease, generation.** One controller's time-bounded right to act
+for a base branch on behalf of every controller. Its generation only goes up,
+and every write made under it carries it. Not a claim: a claim is per issue, a
+base-branch lease per repository and base branch. (term-21.)
+
+**Queue entry.** One pull request at one head, in the merge queue of a base
+branch. (term-3.)
+
+**Queue switch.** Whether a base branch's queue is on: recorded beside the
+base-branch lease, turned on only by a person and off by any actor. A tracker
+write, not a config key. (term-22.)
+
+**Landing record.** What the lease holder writes before it lands an entry: the
+entry, its head and the base it expects. While it has no outcome, nothing else
+is built or landed on that queue. (term-23.)
+
 ## Durable attempt threads
 
 **Attempt thread.** A durable, redacted chronological record of one supervised
