@@ -519,6 +519,27 @@ write, not a config key. (term-22.)
 entry, its head and the base it expects. While it has no outcome, nothing else
 is built or landed on that queue. (term-23.)
 
+**Queue.** The ordered list of entries waiting to land on one base branch. Not a
+merge train. (term-2.)
+
+**Candidate.** A commit the queue runner builds and tests: the base branch's tip
+with a batch's changes on it, in queue order. Not a staging commit. (term-4.)
+
+**Queue runner.** The one process that holds a queue's lease and builds, tests
+and lands its candidates. Not a scheduler. (term-6.)
+
+**Landing.** Putting one entry, or a batch, on the base branch, then checking the
+tree the service records for the new tip against the candidate's. (term-8.)
+
+**Culprit.** The entry whose removal turns a red candidate green. (term-9.)
+
+**Flake.** A red that one re-run of the same job on the same commit turns green.
+(term-10.)
+
+**Queue branch.** The one branch a base branch's runner pushes its candidates
+to, `axial-queue/<base>`. Only the lease holder writes it. Not a staging branch.
+(term-20.)
+
 ## Durable attempt threads
 
 **Attempt thread.** A durable, redacted chronological record of one supervised
