@@ -66,16 +66,19 @@ pi needs more, because axial builds its sandbox and its tracker connection
 itself:
 
 ```toml
-pi_path = "/opt/pi-0.87.1/pi"              # the pi binary (there is no AXIAL_PI_BINARY)
+pi_path = "/opt/pi-1.10.0/pi"              # the pi binary (there is no AXIAL_PI_BINARY)
 pi_agent_dir = "/home/you/.pi/agent"       # optional; pi's account directory
-pi_mcp_adapter_path = "/opt/pi-mcp-adapter" # a pi-mcp-adapter 2.21.1 checkout (contains index.ts)
+pi_mcp_adapter_path = "/opt/pi-mcp-adapter" # a pi-mcp-adapter 7.0.1 checkout (contains index.ts)
 ```
 
-- Only tested pi versions run: **0.84.2, 0.84.3 and 0.87.1**. A newer pi is refused
+- Only tested pi versions run: **0.84.2, 0.84.3, 0.87.1 and 1.10.0**. A newer pi is refused
   until it has been re-tested against axial, and there is deliberately no
   override. Keep a supported version and point `pi_path` at it.
-- pi has no built-in MCP client, so `pi_mcp_adapter_path` is required: it is
-  how a pi worker reaches the tracker.
+- axial never uses pi's own MCP client (pi 1.x ships one), so
+  `pi_mcp_adapter_path` is required: it is how a pi worker reaches the tracker.
+  Pair pi 1.10.0 with pi-mcp-adapter 7.0.1 (`npm install -g
+  @earendil-works/pi-coding-agent@1.10.0 pi-mcp-adapter@7.0.1`); 2.21.1 stays
+  admitted for the older pi versions.
 - pi cannot start without a model, so **every** role profile must be mapped
   for it, with provider-qualified names such as `anthropic/claude-sonnet-4-5`
   (see Models below).
