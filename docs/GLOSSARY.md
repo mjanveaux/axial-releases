@@ -289,6 +289,21 @@ one issue, in its own worktree, under a fixed actor and attempt. A worker has
 no delivery credential: it cannot push, open a pull request, merge, or close
 its own issue. Also called *the agent*, *the implementer*. *ADR-093, ADR-109.*
 
+**Generated path.** A committed path whose whole content a declared command
+produces from the sources, and that is never edited by hand. Declared in a
+`[[generated]]` entry of the dev-loop declaration. *SPEC §25.*
+
+**Regeneration command.** The one command that rewrites a generated path from
+the sources in the tree. *SPEC §25.*
+
+**Marker-less conflict.** A path git leaves unmerged with no `<<<<<<<` or
+`>>>>>>>` line in it: binary, modify/delete, rename/delete or a directory
+rename. *SPEC §25.*
+
+**Freshness check.** The CI check that proves a generated path equals its
+command's output on the committed sources: clear the path, run the command,
+diff. *SPEC §25.*
+
 **Runtime and adapter.** The runtime is the agent product a worker runs on
 (`claude`, `codex`, `pi`). The adapter is axial's code that speaks to that
 runtime. `[routing] runtimes` in `dev.toml` lists the ones this repository
