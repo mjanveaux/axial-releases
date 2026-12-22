@@ -97,6 +97,21 @@ request, a commit, another issue. The relation says why (`produces`,
 changes; `refs --stale` lists them and `ref touch` acknowledges one after you
 have re-read it. *SPEC §8a.*
 
+**Design slice.** One named, demonstrable piece of a design, with a `slice-N`
+id that is unique within its planning issue. An issue names the slice it builds
+with the reference `implements slice <planning issue>/slice-N`. `axial slice add`
+records one on its planning issue; the record authorizes nothing. *SPEC §8a,
+§43.*
+
+**Standing.** What a person or design session says about a design slice that
+nothing else can show. Every slice reads `undesigned` until a command sets it.
+*SPEC §43.*
+
+**Progress.** What the tracker's own events show about a design slice: `none`,
+`materialized`, `delivered` or `ended, not shipped`. It is worked out when read,
+from the issues that name the slice and carry an approved plan's stamp; nothing
+sets or stores it. *SPEC §43.*
+
 **Acceptance criterion (AC).** A promise that axial can check before an issue
 closes. Stored-state criteria (`reference-present`, `issue-closed`) are
 evaluated directly. Checkout-backed criteria (`file-exists`) need an
