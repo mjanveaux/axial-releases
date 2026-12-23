@@ -130,6 +130,12 @@ was verified. `issue close --evidence pr:NN --evidence commit:SHA
 --verified-commit SHA`. Closing without proof is allowed but marked
 `unverified`, and the oversight view surfaces it. *SPEC §7, §7a.*
 
+**Attached proof.** A file (screenshot, recording, test log or benchmark output)
+attached to an issue at one commit with `axial evidence attach`. It says the file
+was attached there, not that its content is right, so axial writes `attached` and
+never `verified`. It is not the evidence a close records, and changes no close.
+*SPEC §7a, ADR-190.*
+
 **Outcome.** How an issue ended: `shipped`, `wontfix`, or `duplicate-of <ID>`.
 Recorded at close alongside the evidence. *SPEC §7.*
 
