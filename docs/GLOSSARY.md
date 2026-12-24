@@ -49,6 +49,11 @@ and **Active** otherwise. The CLI's milestone counts (`axial milestone show`,
 `axial status`) follow other rules, so they can differ for the same work.
 *SPEC "Web programs JSON".*
 
+**Pinned program.** A program that one person keeps at the top of their Control
+Room sidebar, in one browser and one workspace. It is not sent to the server, and
+it stays when the program finishes or closes, until it is unpinned. Not to be
+confused with a pin on a screenshot. *SPEC "Web programs JSON".*
+
 **Dependency.** An edge saying "this issue cannot start until that one is
 done" (`issue block ALC-5 --by ALC-4`). Dependencies are what dispatch reads;
 setting a status to `blocked` by hand does not create one. *SPEC §13.*
