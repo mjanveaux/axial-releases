@@ -40,6 +40,15 @@ work. **Collection.** A named grouping across projects, for a program that
 spans them. Neither replaces the parent/child tree that maps issues to pull
 requests. *SPEC §6a, §6b.*
 
+**Percent complete.** In the Control Room, a program is a collection: its
+members and everything below them. Percent complete is its done issues out of
+those that are not canceled and have no child that is not canceled, rounded
+down. A program is **Closed** when someone closed the collection; otherwise it
+is **Finished** when it has issues and none of the counted ones is left to do,
+and **Active** otherwise. The CLI's milestone counts (`axial milestone show`,
+`axial status`) follow other rules, so they can differ for the same work.
+*SPEC "Web programs JSON".*
+
 **Dependency.** An edge saying "this issue cannot start until that one is
 done" (`issue block ALC-5 --by ALC-4`). Dependencies are what dispatch reads;
 setting a status to `blocked` by hand does not create one. *SPEC §13.*
