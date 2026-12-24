@@ -133,8 +133,13 @@ was verified. `issue close --evidence pr:NN --evidence commit:SHA
 **Attached proof.** A file (screenshot, recording, test log or benchmark output)
 attached to an issue at one commit with `axial evidence attach`. It says the file
 was attached there, not that its content is right, so axial writes `attached` and
-never `verified`. It is not the evidence a close records, and changes no close.
-*SPEC §7a, ADR-190.*
+never `verified`. It is not the evidence a close records. It meets only an
+attached-file requirement. *SPEC §7a, ADR-190.*
+
+**Attached-file requirement.** A `proof-attached` criterion: a file of a kind
+must be attached at the merged pull request's head commit. A close that proved
+the merge records its result: `holds`, `does-not-hold`, or `unchecked` (it could
+not be judged). Only `holds` meets it. *SPEC §8b, ADR-191.*
 
 **Outcome.** How an issue ended: `shipped`, `wontfix`, or `duplicate-of <ID>`.
 Recorded at close alongside the evidence. *SPEC §7.*
