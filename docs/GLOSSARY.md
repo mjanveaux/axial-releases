@@ -614,6 +614,26 @@ on `axial serve` when opt-in cloud upload is enabled). *ADR-164.*
 
 ---
 
+## Customer signals
+
+**Signal.** One thing heard or observed about a customer or the product, kept
+outside the backlog as `SIG-N`: a source, a one-line summary, and optionally an
+account, a quote and a raw payload. Untrusted input, never evidence for a close.
+*ADR-181.*
+
+**Source and source reference.** The source is a lowercase slug such as `slack`
+or `call`; the source reference is that system's id or URL for the item. The
+pair is what makes a repeated ingest safe. *ADR-181.*
+
+**Signal revision.** One kept version of a signal's content. A change appends a
+revision; earlier ones are never rewritten. *ADR-181.*
+
+**Signal payload.** The raw bytes behind a signal, up to 16 MiB, gzipped under
+`signals/` beside the database. Not the thread blob store: nothing expires it.
+*ADR-181.*
+
+---
+
 ## Aliases at a glance
 
 | You may read | It means |
