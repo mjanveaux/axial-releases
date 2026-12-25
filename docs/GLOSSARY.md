@@ -290,8 +290,9 @@ from the agents that do the work, so that a grant can name it. *SPEC §5a,
 ADR-172, ADR-173.*
 
 **Grant.** A person's record that an approver may, for at most 24 hours, answer
-`review-ended` decisions in one project on their behalf (`axial grant create`).
-Only a person records or revokes one, and they are emailed both times. Handle
+decisions of the kinds it names in one project on their behalf, such as
+`review-ended` and `check-wait` (`axial grant create`, or the web page
+`/grants/new`). Only a person records or revokes one, and they are emailed both times. Handle
 `G<n>`. The approver's answer is recorded as `<approver> under grant G<n> from
 <grantor>` and is never a human approval. Not the same as an MCP or shell
 permission grant. *SPEC §23 and §23b, ADR-173.*
