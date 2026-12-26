@@ -1,616 +1,513 @@
 # Glossary
 
-One page, one definition per word. Read this before SPEC.md, and come back to it
-whenever two documents seem to disagree: most of the time they are using two
-names for one thing, and the "also called" line here says so.
+One definition per word. When two documents seem to disagree, they are usually
+using two names for one thing; the [table at the end](#aliases-at-a-glance) maps
+the other names to the ones here.
 
-Each entry gives the plain meaning first, then where the binding definition
-lives (a SPEC section or an ADR). SPEC.md is normative; this page is not. If
-they differ, SPEC.md wins and this page has a bug.
-
-Words are grouped by the question they answer.
+Each entry gives the plain meaning, then where the binding definition lives: a
+SPEC section or an ADR. If an entry and SPEC.md differ, SPEC.md is right.
 
 ---
 
 ## What is being tracked
 
 **Workspace.** The unit of isolation. Every record belongs to exactly one
-workspace, and a credential selects it. In the hosted service a workspace
-belongs to an organisation (org); "tenant" means the same thing as workspace in
-most sentences. Alcalytics is a workspace; so is `axial` itself.
-*SPEC §24.*
+workspace, and a credential selects it. In the hosted service a workspace belongs
+to an organization (org), which may have several. *SPEC §24.*
 
 **Project.** A short key inside a workspace that numbers its issues: project
-`ALC` gives issues `ALC-1`, `ALC-2`, … A workspace can hold several projects.
-*SPEC §6.*
+`APP` gives `APP-1`, `APP-2`, … A workspace can hold several. *SPEC §6.*
 
-**Issue.** The unit of work. It has a status (`todo`, `in_progress`,
-`blocked`, `done`, `canceled`), a priority, labels, a description, comments,
-references, acceptance criteria, and at most one assignee with a lease. One
-issue maps to one pull request; a bigger effort is a parent issue with one
-child per pull request. *SPEC §7.*
+**Issue.** The unit of work. It has a status (`todo`, `in_progress`, `blocked`,
+`done`, `canceled`), a priority, labels, a description, comments, references,
+acceptance criteria, and at most one assignee, with a lease. One issue maps to
+one pull request; a bigger effort is a parent issue with one child for each.
+*SPEC §7.*
 
-**Description.** The issue's canonical statement of scope. When scope changes
-the description changes (`issue update --description-file`), and the old text
-stays in its history. Comments are for discussion and events, never for the
-new truth. *DOGFOOD.md §Canonical scope.*
+**Description.** The issue's scope, and what an agent reads as its brief. When
+the scope changes the description changes (`issue update --description-file`),
+and the old text stays in its history. Comments are for discussion, never for the
+new truth. *SPEC §7.*
 
-**Milestone.** A dated grouping of issues inside one project, for scheduled
-work. **Collection.** A named grouping across projects, for a program that
-spans them. Neither replaces the parent/child tree that maps issues to pull
-requests. *SPEC §6a, §6b.*
+**Milestone.** A dated grouping of issues inside one project. **Collection.** A
+named grouping across projects. Neither replaces the parent/child tree.
+*SPEC §6a, §6b.*
 
-**Percent complete.** In the Control Room, a program is a collection: its
-members and everything below them. Percent complete is its done issues out of
-those that are not canceled and have no child that is not canceled, rounded
-down. A program is **Closed** when someone closed the collection; otherwise it
-is **Finished** when it has issues and none of the counted ones is left to do,
-and **Active** otherwise. The CLI's milestone counts (`axial milestone show`,
-`axial status`) follow other rules, so they can differ for the same work.
-*SPEC "Web programs JSON".*
+**Program.** Several issues that together deliver one outcome. The word has two
+uses. On the web page a program is a *collection*: its members and everything
+below them. For the dev loop (`axial dev controller start --program <ID>`) it is a
+*planning issue*: everything below that issue in the parent/child tree, but not
+the issue itself. *SPEC "Web programs JSON", §25.*
 
-**Pinned program.** A program that one person keeps at the top of their Control
-Room sidebar, in one browser and one workspace. It is not sent to the server, and
-it stays when the program finishes or closes, until it is unpinned. Not to be
-confused with a pin on a screenshot. *SPEC "Web programs JSON".*
+**Percent complete.** On the web page, a program's done issues out of those that
+are not canceled and have no child that is not canceled, rounded down. A program
+is **Closed** when someone closed the collection, **Finished** when nothing
+counted is left to do, and **Active** otherwise. The CLI's milestone counts follow
+other rules. *SPEC "Web programs JSON".*
 
-**Dependency.** An edge saying "this issue cannot start until that one is
-done" (`issue block ALC-5 --by ALC-4`). Dependencies are what dispatch reads;
-setting a status to `blocked` by hand does not create one. *SPEC §13.*
+**Pinned program.** A program one person keeps at the top of their sidebar, in
+one browser and one workspace. Not a visual pin. *SPEC "Web programs JSON".*
 
-**Frontier.** The set of issues whose dependencies are all satisfied and that
-nobody holds: the work that could start right now. `axial next` picks from it;
-`axial dev run` keeps it drained. Also called *the dependency-ready frontier*.
-*SPEC §14, §25.*
+**Control Room.** The hosted service's main web page: what needs a person, the
+programs, the pipeline, the agents at work, and search. *SPEC §26, ADR-165.*
 
-**Claim and lease.** Claiming an issue makes you its assignee for a bounded
-time, the lease. A lease that lapses can be reclaimed by anyone; `heartbeat`
-extends it. Re-claiming an issue you already hold is a conflict on purpose.
-*SPEC §9.*
-
-**Handoff.** The structured note left when a claim is released: what is done,
-what remains, and the gotchas. `issue release` records it; `axial context`
-shows the latest one first. *SPEC §9, §16.*
+**Dependency.** An edge saying "this issue cannot start until that one is done"
+(`issue block APP-5 --by APP-4`). Dispatch reads these edges. Setting a status to
+`blocked` by hand does not create one. *SPEC §13.*
 
 **Dispatch.** Choosing the next issue for an actor. `axial next` does it in one
 step: pick the best issue on the frontier and claim it. *SPEC §14.*
 
-**Triage hold.** An issue labelled `needs-triage`: a report nobody has triaged
-yet. Dispatch passes over it — `axial next` and the dev loop never take it —
-until a person removes the label. It is a filter, not a permission: an explicit
-`issue claim` still works. It shares one reserved-label set with `human-only`.
-Do not call it *blocked*: that word means an open dependency or the `blocked`
-status, and a held issue has neither. *SPEC §14.*
+**Frontier.** The issues that could start right now: described, not blocked, not
+held, claimed by nobody, with no open decision and no open child. `axial next`
+picks from it;
+`axial dev run` works until it is empty. *SPEC §14, §25.*
 
-**Focus.** The one issue an actor is treating as current in a given checkout.
-Harness hooks read it to know which issue a forwarded decision belongs to.
-*ADR-090.*
+**Hold label.** A label that keeps an issue out of dispatch for as long as it is
+there. There are six: `human-only`, for a step an agent cannot do;
+`needs-triage`, for a report nobody has looked at yet (a **triage hold**);
+`needs-design`, `awaiting-promotion` and `needs-plan`, for work that is not ready;
+and `autofix-tracking`, which `axial dev fix` sets. It is a filter, not a
+permission: `issue claim` still works. Do not call a held issue *blocked*.
+*SPEC §14.*
 
-**Decision.** A question that needs a person, filed on an issue. While it is
-open the issue is excluded from dispatch; when it is answered the issue is
-dispatchable again. The asker cannot answer its own decision. *SPEC §23.*
+**Claim and lease.** Claiming an issue makes you its assignee for a bounded time,
+the lease. Anyone can claim it once the lease lapses; `heartbeat` extends it.
+Claiming an issue you already hold is a conflict, on purpose. *SPEC §9.*
 
-**Decision kind.** What a decision is about, recorded on it when it is filed:
-`review-ended`, `budget`, `missing-check` or `scope` from the dev loop,
-`forwarded` from a runtime's ask, or `question` for one an actor wrote with no
-kind. Any other value is unrecognised. A kind is recorded as filed and is
-unverified until AXIAL-1303. Also called *source*, the stored field's name.
-*SPEC §23, ADR-171.*
+**Take-over.** Moving a claim left behind by a run that has ended to your own run
+(`issue claim <ID> --take-over <attempt>`). It is refused while that run may still
+be alive. *SPEC §9, ADR-168.*
 
-**Decision class.** Who may settle a stop: *mechanical* (the loop itself, by a
-bounded rule, with no decision filed), *delegable* or *human-only*. A filed
-decision's class comes from its kind, whether it is in that kind's form, and
-whether it authorizes an actor. Because a kind is recorded as filed and is
-unverified until AXIAL-1303, so is the class that rests on it. Shown, not yet
-enforced. Not the `human-only` label, which holds an issue back from dispatch.
-*SPEC §23, ADR-171.*
+**Handoff.** The note left when a claim is released: what is done, what remains,
+and the gotchas. `issue release` records it, and `axial context` shows the latest.
+*SPEC §9, §16.*
 
-**Reference.** A typed link from an issue to an artifact: a file, a pull
-request, a commit, another issue. The relation says why (`produces`,
-`references`, `supersedes`, `implements`). A reference can go *stale* when its target
-changes; `refs --stale` lists them and `ref touch` acknowledges one after you
-have re-read it. *SPEC §8a.*
+**Focus.** The one issue an actor is treating as current in a checkout. Hooks
+read it to know which issue a forwarded decision belongs to. *SPEC §23a, ADR-090.*
 
-**Design slice.** One named, demonstrable piece of a design, with a `slice-N`
-id that is unique within its planning issue. An issue names the slice it builds
-with the reference `implements slice <planning issue>/slice-N`. `axial slice add`
-records one on its planning issue; the record authorizes nothing. *SPEC §8a,
-§43.*
+**Decision.** A question that needs a person, filed on an issue. While it is open
+the issue is not dispatched. The asker cannot answer its own. *SPEC §23.*
 
-**Standing.** What a person or design session says about a design slice that
-nothing else can show. Every slice reads `undesigned` until a command sets it.
-*SPEC §43.*
+**Decision kind.** What a decision is about, recorded when it is filed. The dev
+loop files `review-ended`, `check-wait`, `budget`, `missing-check` and `scope`. A
+person or agent can declare `promotion`, `plan-approval` or `design-question`.
+`forwarded` comes from a runtime's own ask, and `question` has no declared kind.
+A kind is what the asker said, not something axial checked. *SPEC §23, ADR-171.*
 
-**Progress.** What the tracker's own events show about a design slice: `none`,
-`materialized`, `delivered` or `ended, not shipped`. It is worked out when read,
-from the issues that name the slice and carry an approved plan's stamp; nothing
-sets or stores it. *SPEC §43.*
+**Decision class.** Who may settle a stop: *mechanical* (the loop itself, with no
+decision filed), *delegable*, or *human-only*. axial works it out from the
+decision's kind and form each time it is shown. A grant can answer only a
+delegable one. Not the `human-only` label, which holds an issue back from
+dispatch. *SPEC §23, ADR-171.*
 
-**Acceptance criterion (AC).** A promise that axial can check before an issue
-closes. Stored-state criteria (`reference-present`, `issue-closed`) are
-evaluated directly. Checkout-backed criteria (`file-exists`) need an
-attestation from `axial verify`. A criterion is either close-gating or
-advisory. *SPEC §8b.*
+**Reference.** A typed link from an issue to a file, a pull request, a commit,
+another issue or an ADR. The relation says why (`produces`, `references`,
+`supersedes`, `implements`). A reference goes *stale* when its target changes;
+`ref touch` says you have re-read it. *SPEC §8a.*
 
-**Plan stamp.** A reference `implements plan sha256:<digest>` on a slice
-materialized from an approved plan. On a stamped slice only a person may change
-the title or description, remove a criterion, or remove the stamp. *SPEC §8b.*
+**Connected source.** A GitHub repository or Linear team whose issues axial links
+to its own (`axial source add`). In `link` mode an axial issue only points at the
+outside one; in `track` mode it also follows its changes. axial can write some
+fields back with `axial source push`: in `managed` mode for GitHub, and by opting
+in for Linear. *SPEC §21, §22, §27, ADR-045.*
 
-**Attestation.** The recorded result of `axial verify` running a checkout-backed
-criterion, anchored to the commit it ran against. *SPEC §7a, §8b.*
-
-**Evidence.** What closes an issue honestly: a pull request and the commit that
-was verified. `issue close --evidence pr:NN --evidence commit:SHA
---verified-commit SHA`. Closing without proof is allowed but marked
-`unverified`, and the oversight view surfaces it. *SPEC §7, §7a.*
-
-**Attached proof.** A file (screenshot, recording, test log or benchmark output)
-attached to an issue at one commit with `axial evidence attach`. It says the file
-was attached there, not that its content is right, so axial writes `attached` and
-never `verified`. It is not the evidence a close records. It meets only an
-attached-file requirement. *SPEC §7a, ADR-190.*
-
-**Attached-file requirement.** A `proof-attached` criterion: a file of a kind
-must be attached at the merged pull request's head commit. A close that proved
-the merge records its result: `holds`, `does-not-hold`, or `unchecked` (it could
-not be judged). Only `holds` meets it. *SPEC §8b, ADR-191.*
-
-**Outcome.** How an issue ended: `shipped`, `wontfix`, or `duplicate-of <ID>`.
-Recorded at close alongside the evidence. *SPEC §7.*
-
-**Close guard.** The checks that run when an issue closes: gating acceptance
-criteria, an open review gate, the expected-status guard. A failed guard is
-exit 4. **Close policy** is the workspace-wide setting for how strict the
-grounded-close rules are (`axial close-policy`). *SPEC §8b.*
-
-**Changes cursor.** The opaque token `axial changes --since <cursor>` returns
-so a session can catch up after a restart. Keep the last one; never construct
-or compare it. *SPEC §15.*
+**Feedback report.** What `axial feedback` files. It arrives in axial's own
+tracker labelled `needs-triage`, and nothing works on it until a person accepts
+it. *SPEC §37, ADR-144.*
 
 **Document number.** ADRs, feature rows and milestones take their number from
 `axial alloc next`, never from "highest in the tree plus one", because several
 actors allocate at once. *SPEC §29.*
 
+**Changes cursor.** The opaque token `axial changes` returns, so a session can
+catch up after a restart. Keep the last one; never build or compare one.
+*SPEC §15.*
+
+---
+
+## Designing and planning
+
+**Design slice.** One named piece of a design that can be shown working, with a
+`slice-N` id that is unique within its planning issue. An issue names the slice it
+builds with the reference `implements slice <planning issue>/slice-N`. Recording
+a slice authorizes nothing. *SPEC §8a, §43.*
+
+**Standing.** What a person or design session says about a design slice that
+nothing else can show. A slice reads `undesigned` until a command sets it.
+*SPEC §43.*
+
+**Progress.** What the tracker itself shows about a design slice: `none`,
+`materialized`, `delivered` or `ended, not shipped`. It is worked out when read;
+nothing sets it. *SPEC §43.*
+
+**Plan, approved plan.** The exact list of issues a planning issue will be split
+into, as one file. A person approves it by its SHA-256 digest, so any change needs
+a new approval. *SPEC §23, ADR-188.*
+
+**Plan stamp.** The reference `implements plan sha256:<digest>` on an issue
+created from an approved plan. On a stamped issue only a person may change the
+title or description, remove a criterion, or remove the stamp. *SPEC §8b.*
+
+**Strategy outcome.** One row of a strategy document, with a key such as `AR-01`,
+copied into the tracker by `axial outcome import`. Not the outcome of an issue.
+*SPEC §42, ADR-175.*
+
+---
+
+## Proving it is done
+
+**Acceptance criterion (AC).** A condition axial checks before an issue closes.
+`reference-present` and `issue-closed` are read from the tracker. `file-exists`
+and `http-ok` are checked by `axial verify`. `check-run-passes` and
+`proof-attached` are judged after the merge. A criterion either blocks the close
+or is advisory. *SPEC §8b.*
+
+**Attestation.** The recorded result of checking a criterion, anchored to the
+commit it was checked against. *SPEC §7a, §8b.*
+
+**Evidence.** What a close records as proof: usually the pull request and the
+commit that merged. `issue close --from-merge` derives both. A close without proof
+is allowed by default but marked `unverified`. *SPEC §7, §7a.*
+
+**Attached proof.** A file (screenshot, recording, test log or benchmark output)
+attached to an issue at one commit with `axial evidence attach`. It says the file
+was attached there, not that its content is right, so axial writes `attached` and
+never `verified`. *SPEC §7a, ADR-190.*
+
+**Attached-file requirement.** A `proof-attached` criterion: a file of one kind
+must be attached at the merged pull request's head commit. It reads `holds`,
+`does-not-hold` or `unchecked`, and only `holds` meets it. *SPEC §8b, ADR-191.*
+
+**Visual pin.** A comment on a point of an attached screenshot, or a moment of an
+attached recording. It starts nothing by itself. *SPEC §7a.*
+
+**Outcome.** How an issue ended: `shipped`, `wontfix`, or `duplicate-of <ID>`.
+*SPEC §7.*
+
+**Close guard.** The checks that run when an issue closes: acceptance criteria, an
+open review gate, the expected status. A failed guard is exit 4. **Close policy**
+is the workspace setting for how strict they are about proof
+(`axial close-policy`). *SPEC §7, §8b.*
+
 ---
 
 ## Who did it
 
-Axial records three layers of identity on every mutation. They answer
-different questions, and confusing them is the single most common source of
-trouble.
+Every change records an actor. An authenticated write to the service also records
+the principal, and the attempt is recorded when one is set. These answer
+different questions, and confusing them is the most common source of trouble.
 
-**Credential (token).** The secret a process presents to the service. Several
-tokens can name the same account. A token lives in `~/.config/axial/config.toml`
-or `AXIAL_DB_TOKEN`, never in a checkout. *SPEC §4, ADR-135.*
+**Credential (token).** The secret a process presents to the service. It lives in
+`~/.config/axial/config.toml` or `AXIAL_DB_TOKEN`, never in a checkout.
+*SPEC §4, ADR-135.*
 
-**Principal.** The account behind a credential. Answers *which account is
-accountable*. Has a kind: `service` (an agent token) or `human` (a person who
-ran `axial login`). Several tokens, one principal. `axial whoami` shows yours.
-*ADR-123, ADR-124.*
+**Agent credential, human credential.** The two kinds a machine keeps apart: a
+person's login, and an agent's token. A process asks for one with
+`AXIAL_CREDENTIAL`; `axial mcp` and `axial dev` ask for the agent's. A machine can
+hold one token for each agent. *SPEC §4, ADR-138, ADR-186.*
 
-**Actor.** The label recorded on a mutation. Answers *who to attribute this
-to*: `claude`, `codex`, `mark`. An actor is bound to a principal and is only
-usable by that principal, but changing the actor never changes the principal.
-Since M78 no review gate compares actors; an actor is attribution, not
-independence. *ADR-124 §1.*
+**Principal.** The account behind a credential: *which account is accountable*. It
+is a `service` (an agent) or a `human`. `axial whoami` shows yours. *ADR-123,
+ADR-124.*
 
-**Attempt.** One execution. Answers *which run did this*. The supervised dev
-loop mints one per worker at launch. An unsupervised session mints its own with
-`axial attempt start` and must not mint again until the session ends;
-`axial attempt resume` continues one and never mints. Do not generate one in a
-repository `.envrc`: entering a directory is not starting an execution, and a
-reviewer launched from an implementer's shell would inherit the implementer's
-id and fail its own gate. Also called *run*, *execution*, *session id*.
-*SPEC §35, ADR-054, ADR-131.*
+**Actor.** The name recorded on a write: *who to credit*, such as `claude` or
+`dana`. A principal can use only the names bound to it, and changing the name
+never changes the principal. No review gate compares actors. *ADR-124 §1.*
 
-**Session.** An attempt as seen from the outside: one agent process from
-launch to exit. The launcher (a shell, a supervisor, `axial attempt start --
-<cmd>`) is the session boundary. *ADR-131.*
+**Attempt.** One execution: *which run did this*. The dev loop gives each worker
+one. A session you launch yourself starts its own with `axial attempt start`, once,
+and `axial attempt resume` continues it. Never start one in `.envrc`: a reviewer
+launched from an implementer's shell would inherit the implementer's id and fail
+its own gate. *SPEC §35, ADR-054, ADR-131.*
 
-**Execution receipt.** A record of what one attempt ran: role, runtime, model,
-authenticating principal, a closed set of parameters. The supervised loop writes
-one per attempt; an unsupervised session writes its own with
-`axial attempt register` or the `execution_register` tool, and neither surface
-can write an **observed** model.
+**Session.** An attempt seen from outside: one agent process from launch to exit.
+*ADR-131.*
 
-Mostly provenance for audit. One field is a predicate input and only one: a
-`different-model` gate reads the canonical observed model, and nothing else on
-the receipt is ever compared. *SPEC §31 and §35, ADR-124 §5 as amended by
-ADR-136.*
+**Execution receipt.** A record of what one attempt ran: role, runtime, model and
+principal. The dev loop writes one per attempt; another session writes its own
+with `axial attempt register`. It is for audit, with one exception: a
+`different-model` gate reads its observed model. *SPEC §31, §35, ADR-136.*
 
-**Human login.** `axial login --github` gives a person a 30-day credential that
-is theirs, not an agent's. It runs only on an interactive terminal, and the dev
-loop refuses to launch workers under it. *SPEC §32, ADR-133.*
+**Human login.** What `axial login` gives a person: a 30-day credential of their
+own. Signing in needs a terminal, and the dev loop refuses to run workers under it.
+*SPEC §32, ADR-133.*
 
-**Checkout declaration.** The tracked file `.axial/config.toml` in a
-repository. It may say *where the tracker is* (`db_url`, `workspace`) and
-nothing else: no actor, no attempt, no credential. `axial config` shows what
-resolved and from where; `axial doctor` checks it. *ADR-091.*
+**Checkout declaration.** The tracked file `.axial/config.toml`. It says where the
+tracker is (`db_url`, `workspace`) and nothing else. *ADR-091.*
 
 ---
 
 ## Review
 
-**Review gate.** A requirement, recorded on an issue by `axial issue review`,
-that an independent review happens before the issue can close. The gate
-carries a separation mode chosen when it was requested; it is never
-re-evaluated under a later, different rule. Requesting a gate does not perform
-a review. *SPEC §7, ADR-124.*
+**Review gate.** A requirement, recorded on an issue by `axial issue review`, that
+an independent review happens before it can close. Requesting a gate does not
+perform the review. *SPEC §7, ADR-124.*
 
-**Separation mode.** What the gate asserts about the review's independence.
-Exactly five exist:
+**Separation mode.** What the gate asserts about the review's independence:
 
 | Mode | Asserts | Selectable |
 |---|---|---|
 | `fresh-attempt` | the review ran in a different attempt than the implementation | yes, the default |
-| `different-principal` | that, plus a different authenticated account is accountable | yes |
+| `different-principal` | that, plus a different account is accountable | yes |
 | `different-model` | that, plus a different **observed** model answered | yes |
 | `different-runtime` | that, plus a different runtime answered | yes |
-| `legacy-actor` | a pre-M78 gate: the actor strings differed | no, historical only |
+| `legacy-actor` | an old gate: the actor names differed | no |
 
-`different-model` and `different-runtime` are independent: one runtime runs many
-models and one model is reachable from several, so a different runtime never
-satisfies a model requirement.
+A different model is a second opinion, not a second accountable party. A different
+runtime may run the same model, so it never satisfies a model requirement. None of
+these says a person reviewed; that is *human approval*. *ADR-124 §2 to §4,
+ADR-136.*
 
-Only `different-principal` carries accountability. A different model is a second
-opinion, not a second party — the same harness, the same accountable account —
-and no mode claims otherwise. None of these says a human reviewed; that is
-**human approval**, a separate requirement. *ADR-124 §2 to §4, ADR-136.*
+**Observed model, asserted model.** The *asserted* model is what a session said it
+runs; it never satisfies a gate. The *observed* model is what the adapter saw
+answer, and no session can write it. If it is unknown, it does not count as
+different. *ADR-136 §3 to §5.*
 
-**Observed model, asserted model.** What a receipt says ran, split by who said
-it. The **asserted** model is what a session claimed or asked for; it is
-provenance and routing input, shown and exported, and it never satisfies a gate,
-because a value a session chooses about itself cannot constrain that session. The
-**observed** model is what adapter evidence showed actually answered, and it is
-the only one `different-model` compares. A session cannot write an observed model
-on any surface. Absent or ambiguous is **unknown**, and unknown is not diverse —
-two unknowns are not two models. *ADR-136 §3 to §5.*
+**Human approval.** A person's recorded approval of an issue
+(`axial issue approve`), needed when the gate was requested with
+`--human-approval`. Being signed in is not approval. *ADR-134.*
 
-**Human approval.** An explicit, recorded approval of an issue by a human
-principal (`axial issue approve`), required when the gate was requested with
-`--human-approval`. Login alone, or possessing a human token, is not approval.
-*ADR-134.*
-
-**Reviewer.** Whoever satisfies the gate: a second attempt, a second
-principal, or the person approving. In the dev loop the reviewer is a
-supervised attempt on the runtime that did not implement the change.
-*ADR-111 §1.*
+**Reviewer.** Whoever satisfies the gate. In the dev loop it is a separate attempt,
+on a different runtime when one can run, and otherwise on the runtime that wrote
+the change. *ADR-111 §1, ADR-140.*
 
 **Verdict.** The reviewer's recorded result: approve, or request changes with
-findings (file and line, why it is wrong, the minimal fix). Stored as attempt
-evidence and as an issue comment. *ADR-111 §2.*
+findings. *ADR-111 §2.*
 
-**Remediation.** The bounded loop of fixing findings and re-reviewing. When it
-runs out, the work is handed off, not force-closed. *ADR-111 §5.*
+**Remediation.** Fixing the findings and reviewing again, a bounded number of
+times. When that runs out the work is handed to a person, not force-closed.
+*ADR-111 §5.*
 
-**Approver.** A service account with the workspace role `approver` and exactly
-one actor that no other account holds. It may only read, apart from answering
-under a grant. It is kept separate
-from the agents that do the work, so that a grant can name it. *SPEC §5a,
-ADR-172, ADR-173.*
+**Approver.** A service account with the workspace role `approver`. It can only
+read, and answer decisions under a grant. It is kept apart from the agents that do
+the work. *SPEC §5a, ADR-172, ADR-173.*
 
 **Grant.** A person's record that an approver may, for at most 24 hours, answer
-decisions of the kinds it names in one project on their behalf, such as
-`review-ended` and `check-wait` (`axial grant create`, or the web page
-`/grants/new`). Only a person records or revokes one, and they are emailed both times. Handle
-`G<n>`. The approver's answer is recorded as `<approver> under grant G<n> from
-<grantor>` and is never a human approval. Not the same as an MCP or shell
-permission grant. *SPEC §23 and §23b, ADR-173.*
+decisions of the kinds it names in one project (`axial grant create`, or
+`/grants/new` on the web). Only a person records or revokes one, and they are
+emailed both times. The answer reads `<approver> under grant G<n> from <grantor>`
+and is never a human approval. *SPEC §23, §23b, ADR-173.*
 
 ---
 
 ## The dev loop
 
-Every name in this section refers to one feature, `axial dev`, or to a part of
-it. Tenants have coined their own names for it; the aliases are listed so a
-reader can map them.
+**Dev loop.** The `axial dev` commands: launch agents on ready issues, open their
+pull requests, get them reviewed, watch them merge, and close the issues with
+proof. *SPEC §25, ADR-088, ADR-109.*
 
-**Dev loop.** The whole autonomous delivery feature: declare how a repository
-runs agents, supervise attempts that implement issues, deliver pull requests,
-route review, observe merges, close with evidence. It is the `axial dev`
-command group. Also called *the supervised dev loop*, *the autonomous dev
-loop*, and, in the Alcalytics repository, *the dev controller* or *the axial
-dev controller*. *SPEC §25, ADR-088, ADR-092, ADR-093, ADR-109.*
+**Dev-loop declaration.** The tracked file `.axial/dev.toml`: which project and
+runtime, how many workers and reviewers, where worktrees go, and optional tables
+(SPEC §25 lists them). It says how the loop runs here, never who runs it.
+`axial dev init` writes it and `axial dev doctor` checks it. *ADR-092.*
 
-**Dev-loop declaration.** The tracked file `.axial/dev.toml`: which project,
-which runtime, how many workers and reviewers, where worktrees go, plus six
-tables: `[routing]`, `[coordination]`, `[verify]`, `[review]`, `[merge]` and
-`[validation]`. It
-declares how the loop runs here and never who runs it. `axial dev init` writes
-it; `axial dev doctor` validates it. *SPEC §25, ADR-092.*
+**Supervisor.** The process behind a run. It claims the issue, makes the worktree,
+launches the worker, watches it, commits and pushes, opens the pull request, and
+releases the issue if the attempt fails. There is one per checkout. *ADR-093,
+ADR-109.*
 
-**Supervisor.** The process that `axial dev start` or `axial dev run` becomes.
-It holds the per-checkout lock, mints the attempt, allocates a worktree,
-launches the worker, watches it, commits and pushes on the attempt branch,
-opens the pull request, and releases the issue truthfully when the attempt
-ends. There is one live supervisor per checkout. *ADR-093, ADR-109.*
+**Worker.** The agent process the supervisor launches on one issue, in its own
+worktree. It cannot push, open a pull request, merge, or close its own issue.
+*ADR-093, ADR-109.*
 
-**Worker.** The agent runtime subprocess the supervisor launches to implement
-one issue, in its own worktree, under a fixed actor and attempt. A worker has
-no delivery credential: it cannot push, open a pull request, merge, or close
-its own issue. Also called *the agent*, *the implementer*. *ADR-093, ADR-109.*
+**Runtime and adapter.** The runtime is the agent product a worker runs on:
+`claude`, `codex`, `pi`, or `agy` (Google Antigravity, macOS only). The adapter is
+axial's code that speaks to it. *ADR-095, ADR-111, ADR-122, ADR-159.*
 
-**Generated path.** A committed path whose whole content a declared command
-produces from the sources, and that is never edited by hand. Declared in a
-`[[generated]]` entry of the dev-loop declaration. *SPEC §25.*
+**Support tier.** How far axial trusts a runtime. `conformant-production`
+(`claude`, `codex`, `pi`) takes any issue. `supervised` (`agy`) takes only an issue
+that `[validation]` names. *SPEC §25.*
 
-**Regeneration command.** The one command that rewrites a generated path from
-the sources in the tree. *SPEC §25.*
+**Controller.** A supervisor that keeps going: it works through the frontier, sends
+finished work to review, watches merges and closes issues. `axial dev run` is one in
+the foreground, and stops when nothing is ready. `axial dev controller start` runs a
+**detached** one, which keeps serving. `axial dev start` does one attempt and exits.
+All three share one lock. *ADR-109, ADR-116.*
 
-**Marker-less conflict.** A path git leaves unmerged with no `<<<<<<<` or
-`>>>>>>>` line in it: binary, modify/delete, rename/delete or a directory
-rename. *SPEC §25.*
-
-**Freshness check.** The CI check that proves a generated path equals its
-command's output on the committed sources: clear the path, run the command,
-diff. *SPEC §25.*
-
-**Runtime and adapter.** The runtime is the agent product a worker runs on
-(`claude`, `codex`, `pi`). The adapter is axial's code that speaks to that
-runtime. `[routing] runtimes` in `dev.toml` lists the ones this repository
-allows. *ADR-095, ADR-111, ADR-122.*
-
-**`axial dev start`.** Supervise exactly one attempt in the foreground, deliver
-it, and exit. Its stdout and exit codes are per-attempt public API.
-*ADR-093 §1.*
-
-**`axial dev run`.** The outer delivery controller: everything `dev start`
-does, repeated over the frontier, plus review dispatch, merge observation and
-closure, until told to stop. Also called *the controller*, *the outer
-controller*, *the delivery controller*, and, in Alcalytics, *the dev
-controller*. `dev run` and `dev start` share one lock, so running both on one
-checkout is a conflict. *ADR-109.*
-
-**`axial dev review`.** Review delivered work on the runtime that did not
-write it, and drive remediation. **`axial dev close`.** Prove what merged and
-close the issue against that commit. `dev run` calls both. *ADR-110, ADR-111.*
-
-**Delivery.** The supervisor's act of turning a finished attempt into a pull
-request: commit on the attempt branch, push, open one non-draft pull request,
-comment the URL. Delivery is the supervisor's, never the worker's.
-*ADR-109 context.*
-
-**Hand-over.** Giving the dev loop an open pull request it did not open, with
-`axial dev handover`. Only the claim holder can, while the pull request is open.
-The **hand-over record** it writes on the issue is one of the two forms of
-delivery record, the other being the supervisor's. It names the runtime and
-attempt on the caller's word and authorizes nothing. This is not the *handoff*
-left when a claim is released. *SPEC §25.*
-
-**Worktree.** The private git checkout each attempt works in, under the path
-`dev.toml` names. One checkout has one writer at a time; a worktree is how two
-attempts avoid staging each other's changes. *AGENTS.md §Dogfooding.*
-
-**Park.** Leaving an issue on the frontier without starting it, because
-something about it needs a person or a reset first. A parked issue is not
-failed and not lost; it waits. **Quarantine.** The state of an attempt whose
-failure the loop will not retry on its own; a quarantined attempt is parked for
-a human decision. *SPEC §25.*
-
-**Stalled (delivered issue).** A delivered issue that is not finished and that
-nothing will act on again unless its pull request, review or issue changes: no
-step queued, running or due, no open decision, not handed to a person, and no
-recorded wait. `dev status` calls it `delivery-stalled`. Not a stalled attempt
-(`attempt-stalled`), which is an attempt whose runtime has gone quiet, and not
-*parked*, which waits on a person who was asked. *SPEC §25.*
-
-**Merge automation.** The optional `[merge]` table that lets the loop merge
-when the provider's checks pass for the exact head. Absent by default; a
-repository without observable check contexts leaves merge to a person or CI.
+**Delivery.** The supervisor turning a finished attempt into a pull request:
+commit, push, open it (as a draft when a review is required), and comment the URL.
 *SPEC §25.*
 
-**Verify grant.** `[verify] commands`: the exact local command prefixes a
-worker may run to check its own work. Never includes `git push`, `gh`, deploy
-or credentialed commands; those are refused at parse time. *SPEC §25.*
+**Hand-over.** Giving the dev loop a pull request it did not open, with
+`axial dev handover`. Only the issue's claim holder can. Not the *handoff* left
+when a claim is released. *SPEC §25.*
 
-**Role profile.** The kind of session a slice needs, named without a vendor
-model: `planning`, `implementation-standard`, `implementation-high-risk`,
-`review`. `axial dev resolve` shows which model a profile resolves to here.
-*ROLE-PROFILES.md.*
+**Autofix.** One bounded repair of any open pull request in the repository, with
+`axial dev fix`: its failing checks, its unresolved review comments, or what you
+ask. It never merges. *SPEC §25.*
 
-**Risk tier.** How much an error would cost, set by whoever authorizes the
-slice: `low`, `standard`, `high`, `critical`. It sets the review expectation
-and the evidence a profile must show. *ROLE-PROFILES.md.*
+**Worktree.** The private git checkout each attempt works in, so that two attempts
+never write in the same one. *SPEC §25.*
 
-**Production lead.** Not a command. The role, human or model, that sits
-outside the loop and watches it: reads delivered pull requests, answers
-decisions, records the canonical PR comment and reference, and does the
-high-risk closes a repository reserves for a separate actor. A lead that polls
-with `sleep` is the defect ADR-126 fixes. Also called *the lead*, *the outer
-lead*. *ADR-126.*
+**Sandbox.** Two things. The operating-system confinement around what a worker
+runs, which differs by runtime. And the `[sandbox]` table, a Docker Compose stack
+started for each attempt. *SPEC §25, ADR-122.*
+
+**Verify grant.** `[verify] commands`: the commands a worker may run to check its
+own work. It can never include `git push`, `gh` or a deploy. *SPEC §25.*
+
+**Scope request.** A worker asking, while it runs, for a path outside its issue's
+scope. The supervisor grants it, moves it to a follow-up issue, asks a person or
+refuses. Inside a program, a request no rule settles goes to a separate agent run,
+the **scope arbiter**. *SPEC §25, ADR-180.*
+
+**Generated path.** A committed file that one command produces whole and nobody
+edits by hand, declared in `[[generated]]` with that **regeneration command** and
+the CI **freshness check** that proves the two match. *SPEC §25.*
+
+**Marker-less conflict.** A path git leaves unmerged with no `<<<<<<<` in it, such
+as a binary or a file one side deleted. *SPEC §25.*
+
+**Park.** Leaving an issue unstarted because it needs a person or a reset first. It
+has not failed and is not lost. **Quarantine.** The state of an attempt the loop
+will not retry on its own; it is parked for a person. *SPEC §25.*
+
+**Stalled.** `delivery-stalled` is a delivered issue that nothing will act on again
+unless something changes: no step due, no open decision, no recorded wait.
+`attempt-stalled` is an attempt whose runtime has gone quiet. *SPEC §25.*
+
+**Token budget.** The `[budget]` caps on the tokens agents may use, for each issue
+and each run. They are checked between attempts, so a running one can go over. An
+issue that reaches its cap is parked on a decision. *SPEC §25.*
+
+**Quota window.** The period a runtime's own subscription limits use over. When a
+runtime says its window is closed, work pinned to it waits for the reset, and other
+work moves to another listed runtime. *SPEC §25, ADR-125.*
+
+**Merge automation.** The optional `[merge]` table. `strong` arms GitHub's
+auto-merge; `portable` has axial merge once the declared checks pass. Without the
+table, a person merges. *SPEC §25.*
+
+**Role profile.** The kind of session a task needs, with no vendor model named:
+`planning`, `implementation-standard`, `implementation-high-risk` or `review`.
+`axial dev resolve` shows which model that means here. *ROLE-PROFILES.md.*
+
+**Risk tier.** How much an error would cost: `routine`, `standard`, `high` or
+`critical`. It can choose the model, and sets how much review and proof is
+expected. *ROLE-PROFILES.md.*
+
+**Attempt thread.** A redacted record of one supervised attempt: its brief, the
+agent's messages, its tool steps, usage and verdicts. It is for investigation, and
+never counts as evidence. *SPEC §39, ADR-164.*
+
+---
+
+## Main's health and the merge queue
+
+**Main's health.** Whether the base branch is good, as `axial dev health` reads it.
+**Last green** is the newest commit that passed every declared check in a full run.
+**Red since** is the oldest later commit that failed again on a re-run. The
+**unverified range** is every commit with no full verdict yet; never read it as
+"not red". One that has waited too long for its verdict is **overdue**. A **light
+pass** ran only the document checks, so it is not a green. *SPEC §25, ADR-177.*
+
+**Flake.** A failure that one re-run of the same job on the same commit turns
+green.
+
+**Base-branch lease.** One controller's time-bounded right to act for a base branch
+on behalf of them all. Its **generation** only goes up, and is written on everything
+done under it. Not a claim, which is for an issue. *ADR-178.*
+
+**Merge queue.** The ordered pull requests waiting to land on one base branch, each
+an **entry** at one exact head. A person turns it on with `axial dev queue on`;
+anyone can turn it off. The **queue runner** holds the base-branch lease. It builds
+a **candidate** (the base branch plus the next entries), pushes it to the **queue
+branch** `axial-queue/<base>`, and tests it. **Landing** puts it on the base branch.
+The **landing record** is written first, so nobody lands twice. If a candidate
+fails, the **culprit** is the entry whose removal turns it green. *SPEC §25,
+ADR-179.*
 
 ---
 
 ## How axial talks
 
-**Agent mode and human mode.** Every command prints a compact text contract
-for agents on stdout; `axial ui` is the one interactive, human-facing surface.
-There is no separate "machine" flag. *SPEC §1.*
+**Agent mode and human mode.** Every command prints compact text meant for agents.
+`axial ui` is the one interactive terminal view. There is no separate "machine"
+flag. *SPEC §1.*
 
-**axi/1.** The name and version of that stdout/stderr/exit-code contract.
-`axial conventions` prints it. **TOON** is the name of its line format
-(`PROJ-14 [in_progress] p:high @codex #backend: Title`). *SPEC §1 to §3.*
+**axi/1.** The name and version of that output contract. `axial conventions` prints
+it. **TOON** is its line format (`APP-14 [in_progress] p:high @codex #backend:
+Title`). *SPEC §1 to §3.*
 
-**Exit codes.** `0` ok (including empty), `1` runtime, `2` usage, `3` not
-found, `4` conflict (a claim taken or a guard failed), `5` timeout. Errors are
-one line on stderr: `error[CODE]: message`. *SPEC §2, §3.*
+**Exit codes.** `0` ok (including empty), `1` runtime, `2` usage, `3` not found,
+`4` conflict (a claim taken or a guard failed), `5` timeout. An error is one line on
+stderr: `error[CODE]: message`. *SPEC §2, §3.*
 
-**Guard.** An `--expect-…` flag that makes a mutation conditional on the state
-you last saw (`--expect-status todo`, `--expect-assignee claude`). A failed
-guard is exit 4, and nothing was written. *SPEC §7.*
+**Guard.** An `--expect-…` flag that makes a write conditional on what you last saw
+(`--expect-status todo`). A failed guard is exit 4, and nothing was written.
+*SPEC §7.*
 
-**Idempotency key.** A caller-chosen string on a mutation so a lost response
-can be retried safely: the same key replays the same result instead of
-creating twice. Use it once per distinct operation. *SPEC §7.*
+**Idempotency key.** A string you choose for a write, so it can be retried after a
+lost response: the same key returns the first result instead of writing twice.
+*SPEC §7.*
 
-**MCP.** The tracker operations exposed as tools to a runtime that speaks the
-Model Context Protocol, via `axial mcp`. One process, one fixed actor, attempt
-and workspace. `config`, `doctor`, `verify`, `sync-git`, `watch`, `export` and
-`import` stay CLI-only. *ADR-022.*
-
-**MCP revision.** A dated version of the Model Context Protocol. `axial mcp`
-serves two from one process. `2025-06-18` is the *legacy* one: a client opens
-with `initialize` and the server keeps that session. `2026-07-28` is the
-*modern* one: there is no session, and every request names its own version and
-client capabilities in `_meta`. Which one serves a request is decided per
-request. Neither is `axi.ProtocolVersion`. *ADR-022 (amended 2026-12-03),
-SPEC §18.*
-
-**`server/discover`.** The `2026-07-28` request a client sends to learn which
-revisions and capabilities a server has. It replaces the legacy `initialize`
-handshake but is optional: a client may send any request without it.
-*SPEC §18.*
-
-**Skills extension.** The MCP extension `io.modelcontextprotocol/skills`
-(SEP-2640): `skills/list` and `skills/get` describe a server's skills, and the
-ordinary `resources/read` fetches their files. `axial mcp` refuses the two
-skill methods (`-32021`) unless the request's client capabilities declare the
-extension. That is axial's rule, from AXIAL-1353; SEP-2640 defines no client
-declaration. *ADR-022 (amended 2026-12-03), SPEC §18.*
-
-**MCP-served skill.** One of axial's agent skills handed to an MCP client by
-`axial mcp` over the Skills extension, with no skill file written into the
-repository. The bytes are the embedded skills `axial integrate --skills`
-installs; nothing is served that it would not install. Not a *vendored skill*.
-*ADR-022 (amended 2026-12-03), SPEC §18.*
-
-**Skill URI.** `skill://<skill>/<path>`, the name of one embedded skill file as
-an MCP resource. A skill's own URI is that of its `SKILL.md`. It is matched as
-an exact string and never resolved as a path. *SPEC §18.*
-
-**Skill entry.** What `skills/list` and `skills/get` say about one skill: its
-URI, its `SKILL.md` frontmatter, and the URI, `sha256:` digest and size of
-every file in it. The digests equal `versions.lock`. *SPEC §18.*
+**MCP.** The tracker's operations as tools for an agent that speaks the Model
+Context Protocol, served by `axial mcp`: one actor, attempt and workspace for each
+process. It can also serve axial's own skills. *SPEC §18, ADR-022.*
 
 ## Setting up a repository
 
-**Integration.** What `axial integrate` writes into a repository so agents
-there use axial: a manifest (`.axial/integration.toml`), a short shared
-contract, and whatever was asked for beyond that (runtime packs, the tracker
-section, skills). The manifest records a digest of each, so `--check` can tell
-an edit from the original. *SPEC §33, ADR-127, ADR-142.*
+**Integration.** What `axial integrate` writes into a repository so agents there use
+axial: a manifest (`.axial/integration.toml`), a short contract, and what you asked
+for beyond that (runtime config, the tracker section, skills). The manifest records
+a digest of each, so `--check` can tell an edit from the original. *SPEC §33,
+ADR-127, ADR-142.*
 
-**Primary tracker mode.** Axial is the repository's system of record:
-contributors and agents create, triage, claim and close issues in it. This is
-the default. Avoid "standalone mode". *SPEC §33.*
+**Primary tracker mode.** Axial is where the repository's issues are created,
+claimed and closed. The default. *SPEC §33.*
 
-**Sidecar tracker mode.** Another tracker, such as Linear, stays where people
-plan and create tickets. Axial governs how linked work is done: the claim and
-its lease, decisions, handoffs, and a close verified against the merge. It is
-not two-way sync, and in this mode the tracker section never tells an agent to
-create an issue in axial. Set with `--mode sidecar --provider linear`.
-*SPEC §33.*
+**Sidecar tracker mode.** Another tracker, such as Linear, stays where people plan
+and create tickets, and axial governs how linked work is done: claims, decisions,
+handoffs, and closes proved by the merge. Set with `--mode sidecar --provider
+linear`. *SPEC §33.*
 
-**Canonical instruction file.** The tracked Markdown file where a project keeps
-the standing rules its coding agents read. `AGENTS.md` by default;
-`--instructions-file` names another, such as `CLAUDE.md`, and the managed
-tracker section goes there. Say "the instruction file", not "AGENTS.md", when
-another file may be the one. *SPEC §33.*
+**Canonical instruction file.** The file where a project keeps the rules its agents
+read: `AGENTS.md`, or the one `--instructions-file` names. *SPEC §33.*
 
 ---
 
 ## Words from axial's own development
 
-These appear throughout docs/ because axial tracks itself. They describe how
-axial is built, not how you use it.
+These appear throughout docs/ because axial tracks itself. They describe how axial
+is built, not how you use it.
 
 **Milestone (Mnn) and slice (Sn).** axial's own roadmap is cut into numbered
-milestones (M58, M78, …), each into slices (S1, S2, …). `M78/S3` is the third
-slice of milestone 78. Unrelated to the `milestone` command a tenant uses.
-*ROADMAP.md.*
+milestones, each into slices: `M78/S3` is the third slice of milestone 78. Not the
+`milestone` command. *ROADMAP.md.*
 
-**Promotion.** The act of an authority accepting a slice for implementation,
-with a stated risk tier and evidence bar. A **promotion record**
-(`docs/Mnn-PROMOTION-RECORD.md`) is the written result. Distinct from
-`axial promote`, which moves a local workspace into the cloud backend; the two
-share a word and nothing else. *AUTONOMOUS-RUNTIME-PROMOTION-GATE.md.*
+**Promotion.** Accepting a slice for implementation, with a risk tier and the
+evidence it must show. A **promotion record**
+(`docs/records/M<NN>-PROMOTION-RECORD.md`) is the written result. Not
+`axial promote`, which moves a local workspace to the cloud service.
+*AUTONOMOUS-RUNTIME-PROMOTION-GATE.md.*
 
-**Packet.** The bounded brief a worker or reviewer receives for one slice:
-scope, the ADR and SPEC references, what is out of bounds. Never the
-implementer's conversation history. *docs/prompts/implementation-packet.md.*
+**Packet.** The bounded brief for one slice: its scope, the ADRs and spec sections
+that apply, and what is out of bounds. *docs/prompts/implementation-packet.md.*
 
-**ADR.** An architecture decision record in `docs/adr/`, numbered by
-`axial alloc next adr`. Accepted ADRs are binding on the code; proposed ones
-are not.
+**Production lead.** Not a command. The person or model outside the loop that
+watches it, answers its decisions, and does the closes a repository reserves for a
+separate actor. *ADR-126.*
 
-**Dogfood.** axial tracking its own development in the `axial` workspace.
-`DOGFOOD.md` is the operating manual for that. A *dogfood shortcoming* is
-friction with axial itself, filed as its own issue, never as a child of the
-issue that hit it.
+**ADR.** An architecture decision record in `docs/adr/`. Accepted ones are binding
+on the code; proposed ones are not.
 
-**Main's health.** Last green, red since, and the unverified range for a
-repository's base branch, read from the service with `axial dev health`.
-(Design coordinated-merges, term-11.)
+**Dogfood.** axial tracking its own development in the `axial` workspace. A *dogfood
+shortcoming* is friction with axial itself, filed as its own issue. *DOGFOOD.md.*
 
-**Last green.** The newest base-branch commit whose tree passed every declared
-check in a full run, its own or a candidate's with the same tree. (term-12.)
+---
 
-**Red since.** The oldest commit after the last green with a believed failure:
-one that failed again on a re-run. (term-13.)
+## Backup
 
-**Unverified range.** Commits after the last green with no full verdict yet:
-running, cancelled, skipped, never run, or passed only a light run. Never read as
-"not red". (term-14.)
+**Backup.** One complete copy of everything a served Axial holds, as it was at
+one time, that can be restored by itself. Secrets in the environment are not part
+of it. Not a release copy, which `deploy/upgrade.sh` takes to undo a release.
+*ADR-197.*
 
-**Light pass.** A `verify` run in the light scope, which runs only the document
-checks. It is not a green: it gives a commit its parent's state. (term-18.)
+**Backup location.** The folder that holds backups. *ADR-197.*
 
-**Overdue.** An unverified commit whose verdict has not arrived within a full
-run's time plus a margin. Never read as a verdict; confirm it at the forge.
-(term-19.)
-
-**Base-branch lease, generation.** One controller's time-bounded right to act
-for a base branch on behalf of every controller. Its generation only goes up,
-and every write made under it carries it. Not a claim: a claim is per issue, a
-base-branch lease per repository and base branch. (term-21.)
-
-**Queue entry.** One pull request at one head, in the merge queue of a base
-branch. (term-3.)
-
-**Queue switch.** Whether a base branch's queue is on: recorded beside the
-base-branch lease, turned on only by a person and off by any actor. A tracker
-write, not a config key. (term-22.)
-
-**Landing record.** What the lease holder writes before it lands an entry: the
-entry, its head and the base it expects. While it has no outcome, nothing else
-is built or landed on that queue. (term-23.)
-
-**Queue.** The ordered list of entries waiting to land on one base branch. Not a
-merge train. (term-2.)
-
-**Candidate.** A commit the queue runner builds and tests: the base branch's tip
-with a batch's changes on it, in queue order. Not a staging commit. (term-4.)
-
-**Queue runner.** The one process that holds a queue's lease and builds, tests
-and lands its candidates. Not a scheduler. (term-6.)
-
-**Landing.** Putting one entry, or a batch, on the base branch, then checking the
-tree the service records for the new tip against the candidate's. (term-8.)
-
-**Culprit.** The entry whose removal turns a red candidate green. (term-9.)
-
-**Flake.** A red that one re-run of the same job on the same commit turns green.
-(term-10.)
-
-**Queue branch.** The one branch a base branch's runner pushes its candidates
-to, `axial-queue/<base>`. Only the lease holder writes it. Not a staging branch.
-(term-20.)
-
-## Durable attempt threads
-
-**Attempt thread.** A durable, redacted chronological record of one supervised
-attempt's task brief, assistant rationale, scrubbed tool steps, usage, review
-verdicts, and bounded failure tails. Investigative provenance only — never
-close-gating evidence (Invariant 18). *ADR-164.*
-
-**Thread pointer.** The compact SQLite metadata row (`attempt_threads`) linking
-an attempt (and its issue or delivered commit) to a content-addressed blob in
-the sidecar blob store without storing transcript prose in the database.
-*ADR-164.*
-
-**Blob store.** The sidecar content-addressed storage seam (`internal/blobstore/`)
-holding gzipped `thread/1` JSONL files outside SQLite (`0600` on local disk, or
-on `axial serve` when opt-in cloud upload is enabled). *ADR-164.*
+**Stored file.** A file the service keeps outside its databases: proof, session
+records, signal payloads. *ADR-197.*
 
 ---
 
@@ -629,8 +526,38 @@ pair is what makes a repeated ingest safe. *ADR-181.*
 revision; earlier ones are never rewritten. *ADR-181.*
 
 **Signal payload.** The raw bytes behind a signal, up to 16 MiB, gzipped under
-`signals/` beside the database. Not the thread blob store: nothing expires it.
-*ADR-181.*
+`signals/` beside the database. Nothing expires it. *ADR-181.*
+
+**Metric definition.** A metric's registered name with its unit, improvement
+direction, rollup rule and time grain, which never change, and a description,
+which may. Nothing can be recorded against a name that has none. *ADR-182.*
+
+**Metric observation.** One timestamped number recorded against a metric
+definition, with an optional account, source and reference. There is one value
+per metric, account, source and time; changing it takes `--upsert` and is logged.
+*ADR-182.*
+
+**Theme.** A named group of signals in a workspace, `THM-N`. A signal may belong
+to many. *ADR-183.*
+
+**Theme disposition.** Where a theme stands: `candidate`; `go`, `parked` or
+`killed`, which only a person records; or `reopen_suggested`, when enough new
+signals or accounts have reached a parked or killed theme. *ADR-183.*
+
+**Recipe.** A flat TOML file declaring what a bet may say (stages, labels, sizes,
+buckets) and which gates an approval needs. It declares and never runs
+anything. A bet keeps a copy of its recipe. *ADR-184.*
+
+**Bet.** One piece of discovery work that answers one or more themes, `BET-N`:
+items placed in buckets, and releases a person approves. *ADR-184.*
+
+**Release fingerprint.** The SHA-256 of what one release of a bet promises: its
+outcome, measure, rollout and items. An approval names it, and reads `stale` once
+it changes. *ADR-184.*
+
+**Release verdict.** A person's grade of a shipped release, `met`, `partly` or
+`missed`, kept with a frozen copy of the before and after measurement it was
+given on. Shipped is not validated. *ADR-185.*
 
 ---
 
@@ -638,17 +565,16 @@ revision; earlier ones are never rewritten. *ADR-181.*
 
 | You may read | It means |
 |---|---|
-| dev controller, axial dev controller | `axial dev run`, or the dev loop as a whole |
-| supervised dev loop, autonomous dev loop | the dev loop |
-| controller, outer controller, delivery controller | `axial dev run` |
-| the agent, the implementer | the worker |
-| run, execution, session id | the attempt |
 | tenant | the workspace |
 | account | the principal |
+| run, execution, session id | the attempt |
 | receipt | the execution receipt |
+| the agent, the implementer | the worker |
+| supervised dev loop, autonomous dev loop | the dev loop |
+| dev controller, outer controller, delivery controller | the controller, or the dev loop as a whole |
 | the lead, the outer lead | the production lead |
-| the frontier | the dependency-ready frontier |
-| AC | acceptance criterion |
-| `axial promote` | moving a local workspace to the cloud, not a promotion record |
+| dependency-ready frontier | the frontier |
+| decision source | the decision kind |
+| oversight page, oversight view | the hosted service's web pages: the Control Room and its Inbox |
 | standalone mode | primary tracker mode |
-| AGENTS.md (in a repository that keeps its rules elsewhere) | the canonical instruction file |
+| AGENTS.md, in a repository that keeps its rules elsewhere | the canonical instruction file |
