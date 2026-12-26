@@ -98,13 +98,15 @@ export AXIAL_DB_URL="file:$HOME/.local/share/axial/axial.db"
 export AXIAL_ACTOR="$USER"
 
 axial project create DEMO "Demo project"
-axial issue create DEMO "Write the first issue" -p high
+axial issue create DEMO "Write the first issue" -p high \
+  -d "Objective: try axial. Scope: this one issue. Exclusions: none."
 axial status
 axial next                 # claim the most important ready issue
 axial issue close DEMO-1
 ```
 
-Everything lives in that one file.
+Everything lives in that one file. `next` skips an issue with no description, so
+give each one a line or two.
 
 ## Using axial with agents
 
