@@ -111,7 +111,8 @@ checks = ["ci/test"]
   the ones it found, and add any that are missing.
 - **`checks`** is proof: the names of the CI checks on a pull request, as GitHub
   shows them. `init` never writes these. Until you add them nothing counts as
-  verified, and a person has to look before merging.
+  verified, and a person has to run and verify the repository's applicable
+  gates against the exact commit before merging manually.
 
 That is enough to start. The loop now opens pull requests, and you review and
 merge them. Add the rest when you want it:
