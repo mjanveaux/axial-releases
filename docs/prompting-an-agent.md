@@ -29,7 +29,14 @@ by themselves.
 
 The token decides the agent's name. Set `AXIAL_ACTOR` only for a local `file:`
 database, which has no accounts, or to choose between several agents' tokens on
-one machine (`axial login --agent <name>` adds one).
+one machine (`axial login --agent <name>` adds one). Set it in that agent's own
+environment, never as `actor` in the machine's config file, which also applies
+to your commands.
+
+Never export `AXIAL_DB_TOKEN` from a repository `.envrc` or shared login shell.
+It overrides every stored credential, yours and the agent's, so commands can
+run with the wrong token. Only `--human`, and the human-only commands on an
+interactive terminal, ignore it.
 
 **Check it.** Have the agent run these before its first write:
 
@@ -53,8 +60,8 @@ axial attempt start -- claude
 axial attempt start --role review -- codex     # a reviewer, launched separately
 ```
 
-- `axial attempt resume` continues a session after a crash; `start` always makes
-  a new one.
+- `axial attempt resume` continues a session after a crash or context reset;
+  `start` always makes a new one.
 - Never start one in `.envrc`. A reviewer opened from the implementer's shell
   would inherit the implementer's attempt.
 - Never change it inside a session to get past a gate. The gate is telling you
@@ -78,8 +85,12 @@ axial verify APP-42                       # checks file-based acceptance criteri
 axial issue close APP-42 --expect-status in_progress --from-merge
 ```
 
-To work a given issue instead, replace the first line with
-`axial issue claim APP-42 --lease 2h`.
+To work a given issue instead, use these two commands in order:
+
+```bash
+axial context APP-42 --full
+axial issue claim APP-42 --lease 2h
+```
 
 `--from-merge` reads the pull request you recorded, confirms in git that it
 merged, and keeps the merge commit as proof.
@@ -121,6 +132,9 @@ axial integrate --agents-md --issue-key APP --branch-prefix claude/ \
   lines, and a one-line `CLAUDE.md` that imports it if there is none. It covers
   what §3 above says. Everything outside the markers is yours. Do not paste a
   copy by hand: nothing keeps it current, and integrate will not take it over.
+  If repository-specific rules grow past about a hundred lines, link to
+  SPEC.md and DOGFOOD.md instead of restating
+  them.
   `--instructions-file CLAUDE.md` puts the section in another file.
 - **`--issue-key`** names your project. You can leave it out if `.axial/dev.toml`
   sets `project`.
@@ -163,7 +177,8 @@ beats "Look into export".
   scope when nothing tells them where it ends.
 
 Then link the ADR, spec section or earlier issue whose rules apply. Leave out the
-conversation that led here, and anything the code already says.
+conversation that led here and anything the code already says. Include a rejected
+alternative only when the agent would otherwise propose it again.
 
 **Done when:** make the checks acceptance criteria, so the issue cannot close
 without them:
@@ -178,7 +193,9 @@ axial issue create APP "The export includes closed issues" \
 `--require-ready` refuses an issue that is not written up properly. For one that
 already exists, use `axial issue lint APP-42` and `axial ac add`. For a document,
 `--ac file-exists=docs/export.md` is enough. For behaviour, use a CI check: a file
-that exists proves nothing about whether it works.
+that exists proves nothing about whether it works. If the repository has no
+observable CI check, make a test-file criterion advisory; name the passing test
+run and exact commit in the close evidence.
 
 **Order is an edge, not a sentence.** "Do B after A" is `axial issue block APP-B
 --by APP-A`, or `--blocked-by APP-A` when you create it. `axial next` cannot read
