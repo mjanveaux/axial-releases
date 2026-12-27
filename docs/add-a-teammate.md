@@ -5,7 +5,9 @@ service, and the **teammate** joining it, who may be starting from nothing on a
 Mac. At the end the teammate can sign in, see the project, close tickets as
 themselves, and run agents that write as agents.
 
-Words you don't know are in the [glossary](GLOSSARY.md).
+Words you don't know are in the [glossary](GLOSSARY.md). You need an axial
+that keeps a person's and an agent's credentials apart: `axial config` prints a
+`credential_kind:` line if yours does.
 
 ## The shape you are building
 
@@ -70,7 +72,7 @@ person with no GitHub identity, who can never sign in.
 3. In a terminal, run:
 
    ```bash
-   axial login
+   axial login --github
    ```
 
    Open the URL it prints in the same browser and type the code. Leave **Also
