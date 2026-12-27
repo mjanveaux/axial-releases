@@ -83,6 +83,10 @@ be alive. *SPEC §9, ADR-168.*
 and the gotchas. `issue release` records it, and `axial context` shows the latest.
 *SPEC §9, §16.*
 
+**Release.** One holder's structured handoff, identified by its own id and not by
+its time or author. Every release is kept; the latest is the issue's current
+handoff. *SPEC §9, §16; ADR-017.*
+
 **Focus.** The one issue an actor is treating as current in a checkout. Hooks
 read it to know which issue a forwarded decision belongs to. *SPEC §23a, ADR-090.*
 
