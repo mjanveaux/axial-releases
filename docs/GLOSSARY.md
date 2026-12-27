@@ -175,6 +175,14 @@ attached to an issue at one commit with `axial evidence attach`. It says the fil
 was attached there, not that its content is right, so axial writes `attached` and
 never `verified`. *SPEC §7a, ADR-190.*
 
+**Attachment.** A named picture kept on an issue, with no commit. It is not
+proof: it meets no close requirement and no merge waits for it. It is kept until
+purged. *ADR-196.*
+
+**Attachment reference.** `attachment:<name>` in an issue's description, naming
+one of its attachments. Adding or purging a file named this way ends an
+approval of the issue. *ADR-196.*
+
 **Attached-file requirement.** A `proof-attached` criterion: a file of one kind
 must be attached at the merged pull request's head commit. It reads `holds`,
 `does-not-hold` or `unchecked`, and only `holds` meets it. *SPEC §8b, ADR-191.*
@@ -406,8 +414,9 @@ pass** ran only the document checks, so it is not a green. *SPEC §25, ADR-177.*
 green.
 
 **Base-branch lease.** One controller's time-bounded right to act for a base branch
-on behalf of them all. Its **generation** only goes up, and is written on everything
-done under it. Not a claim, which is for an issue. *ADR-178.*
+on behalf of them all. Its **generation** only goes up, except that restoring a
+backup puts it back, and is written on everything done under it. Not a claim,
+which is for an issue. *ADR-178, ADR-198.*
 
 **Merge queue.** The ordered pull requests waiting to land on one base branch, each
 an **entry** at one exact head. A person turns it on with `axial dev queue on`;
@@ -477,17 +486,20 @@ milestones, each into slices: `M78/S3` is the third slice of milestone 78. Not t
 `milestone` command. *ROADMAP.md.*
 
 **Promotion.** Accepting a slice for implementation, with a risk tier and the
-evidence it must show. A **promotion record**
-(`docs/records/M<NN>-PROMOTION-RECORD.md`) is the written result. Not
-`axial promote`, which moves a local workspace to the cloud service.
-*AUTONOMOUS-RUNTIME-PROMOTION-GATE.md.*
+evidence it must show. The **promotion record**
+is the tracker decision, which the milestone's roadmap section names on a
+`Promotion: <ID>#<k>` line. Older milestones have a
+`docs/records/M<NN>-PROMOTION-RECORD.md` instead. Not `axial promote`, which
+moves a local workspace to the cloud service. *PLAYBOOK.md.*
 
 **Packet.** The bounded brief for one slice: its scope, the ADRs and spec sections
-that apply, and what is out of bounds. *docs/prompts/implementation-packet.md.*
+that apply, and what is out of bounds. `axial context <ID> --packet` prints it.
+*spec/30-packet.md.*
 
 **Production lead.** Not a command. The person or model outside the loop that
-watches it, answers its decisions, and does the closes a repository reserves for a
-separate actor. *ADR-126.*
+watches it, reads delivered pull requests, answers decisions, ensures the
+canonical PR comment and reference are recorded, and does closes a repository
+reserves for a separate actor. *ADR-126.*
 
 **ADR.** An architecture decision record in `docs/adr/`. Accepted ones are binding
 on the code; proposed ones are not.
@@ -506,8 +518,8 @@ of it. Not a release copy, which `deploy/upgrade.sh` takes to undo a release.
 
 **Backup location.** The folder that holds backups. *ADR-197.*
 
-**Stored file.** A file the service keeps outside its databases: proof, session
-records, signal payloads. *ADR-197.*
+**Stored file.** A file the service keeps outside its databases: proof,
+attachments, session records, signal payloads. *ADR-197.*
 
 ---
 
