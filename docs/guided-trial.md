@@ -122,7 +122,8 @@ claimed TRIAL-3 by alice (lease expires 2026-12-26T07:31:26Z)
 ```
 
 Every claim has a lease, 2 hours unless you say otherwise, so a crashed agent
-never holds a task until a person notices.
+never holds a task until a person notices. Specify `--lease` when you intend a
+different duration.
 
 ## 6. Failure prevented: the lost handoff
 
@@ -227,3 +228,9 @@ keep going for real, use the README quickstart on
 one machine, or the Quickstart for the hosted service. If you
 have issues in Linear or GitHub, `axial import`
 brings in an export of them.
+
+## Running this as a facilitator
+
+Write down where the person got stuck, which of the four failures they say they
+have hit before, and whether they came back the next day. These observations
+answer whether seeing the refusals makes someone want axial for their own work.
