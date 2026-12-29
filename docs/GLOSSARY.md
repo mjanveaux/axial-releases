@@ -87,6 +87,14 @@ and the gotchas. `issue release` records it, and `axial context` shows the lates
 its time or author. Every release is kept; the latest is the issue's current
 handoff. *SPEC §9, §16; ADR-017.*
 
+**Correction.** An attributed replacement warning linked to exactly one release.
+It changes only the warning, and no claim or status. The release as made is kept.
+*SPEC §7, §16.*
+
+**Current version.** The latest release of an issue with its newest correction. A
+release with no correction is at revision 0. Do not say "latest handoff" for a
+corrected one. *SPEC §7, §16.*
+
 **Focus.** The one issue an actor is treating as current in a checkout. Hooks
 read it to know which issue a forwarded decision belongs to. *SPEC §23a, ADR-090.*
 
@@ -109,6 +117,13 @@ dispatch. *SPEC §23, ADR-171.*
 another issue or an ADR. The relation says why (`produces`, `references`,
 `supersedes`, `implements`). A reference goes *stale* when its target changes;
 `ref touch` says you have re-read it. *SPEC §8a.*
+
+**Linked issue.** An issue holding the reference `implements outcome <KEY>`: it
+says which strategy outcome the work delivers. *SPEC §8a, §42, ADR-175.*
+
+**Counted issue.** An issue that is not canceled and has no child that is not
+canceled. Program progress counts them, and so does an outcome's computed
+delivery, over its linked issues and everything below them. *SPEC §42.*
 
 **Connected source.** A GitHub repository or Linear team whose issues axial links
 to its own (`axial source add`). In `link` mode an axial issue only points at the
