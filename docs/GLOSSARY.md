@@ -199,8 +199,13 @@ proof: it meets no close requirement and no merge waits for it. It is kept until
 purged. *ADR-196.*
 
 **Attachment reference.** `attachment:<name>` in an issue's description, naming
-one of its attachments. Adding or purging a file named this way ends an
-approval of the issue. *ADR-196.*
+one of its attachments, always its newest version. Adding, replacing or purging a
+file named this way ends an approval of the issue; so does replacing or purging
+one the description names by its plain name (`list.png`). *ADR-196.*
+
+**Attachment version.** One set of bytes a name has held, numbered from 1.
+`axial attachment add --replace` adds the next; the newest is the highest number,
+and earlier ones are kept until purged. *SPEC §7a.*
 
 **Attached-file requirement.** A `proof-attached` criterion: a file of one kind
 must be attached at the merged pull request's head commit. It reads `holds`,
