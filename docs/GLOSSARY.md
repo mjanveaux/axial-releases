@@ -321,6 +321,16 @@ decisions of the kinds it names in one project (`axial grant create`, or
 emailed both times. The answer reads `<approver> under grant G<n> from <grantor>`
 and is never a human approval. *SPEC §23, §23b, ADR-173.*
 
+**Re-run limit.** How many exhausted reviews one grant may hand back on one issue,
+the first included: 1 to 6. `axial grant create` records 6 unless `--reruns` gives
+a lower number, and a grant with no number on record has 1. Each answer after the
+first also needs progress. *SPEC §23, §23b.*
+
+**Progress.** What a grant needs before it hands the same issue back again: the
+round ended because its remediation budget was spent, and the last of its verdicts
+that answered earlier findings left none standing. It does not say the next review
+will find nothing new. *SPEC §23.*
+
 ---
 
 ## The dev loop
@@ -494,6 +504,32 @@ claimed and closed. The default. *SPEC §33.*
 and create tickets, and axial governs how linked work is done: claims, decisions,
 handoffs, and closes proved by the merge. Set with `--mode sidecar --provider
 linear`. *SPEC §33.*
+
+**Controller enrollment.** A host's consent for the workspace to choose the model
+and effort of one controller, within limits the host sets. It lasts through
+restarts, until someone revokes it. Named by its full ID, never by a host name.
+*ADR-201, SPEC §5a.*
+
+**Settings revision.** A model and an effort, stored under an ID and never changed.
+An edit is a new revision. Not a role profile, which names a kind of work.
+*ADR-201.*
+
+**Assignment (controller settings).** The revision chosen for one enrollment, under
+a version that only goes up, on a rollback too. Not an issue's assignee. *ADR-201.*
+
+**Effective settings.** The model and effort a controller used for a new attempt,
+and where each came from. They can differ from what is assigned. *ADR-201.*
+
+**Host key.** A signing key made for one enrollment. A key holder on the host keeps
+the private half, the service stores the public half, and no file the controller
+keeps holds the private half. *ADR-201.*
+
+**Host proof.** A signature by the host key over a one-use challenge, the enrollment
+ID and what the proof is for. It shows that the caller can use the key, not that it
+is the original controller. *ADR-201.*
+
+**Process restart.** The controller's process ends and starts again while the key
+holder keeps running. A reboot is not one: it loses the key. *ADR-201.*
 
 **Canonical instruction file.** The file where a project keeps the rules its agents
 read: `AGENTS.md`, or the one `--instructions-file` names. *SPEC §33.*
